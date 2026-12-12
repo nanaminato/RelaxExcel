@@ -28,6 +28,8 @@ public sealed partial class MainWindow : Window
         excel = excelSession ?? new ExcelSession();
         Workspace = new WorkspaceModel(store);
         InitializeComponent();
+        AddHandler(KeyDownEvent, BackKeyDown, RoutingStrategies.Tunnel);
+        SizeChanged += (_, e) => Classes.Set("compact", e.NewSize.Width < 1160);
         // The window covers every page, so one drop target serves the whole app; files and folders both import.
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragEnterEvent, WindowDragOver);
@@ -45,6 +47,7 @@ public sealed partial class MainWindow : Window
         };
     }
 
+    private void BackClicked(object? sender, RoutedEventArgs e) => Workspace.GoBack();
     private void HomeClicked(object? sender, RoutedEventArgs e) => Workspace.ShowHome();
     private void SettingsClicked(object? sender, RoutedEventArgs e) => Workspace.ShowSettings();
     private void ToggleThemeClicked(object? sender, RoutedEventArgs e) => Workspace.ThemeIndex = 1 - Workspace.ThemeIndex;
@@ -296,6 +299,13 @@ public sealed partial class MainWindow : Window
         var index = Workspace.Images.IndexOf(item) + step;
         if (index >= 0 && index < Workspace.Images.Count) await ShowPreviewAsync(Workspace.Images[index]);
     }
+    private void BackKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Left || e.KeyModifiers != KeyModifiers.Alt || Workspace.PreviewOpen || !Workspace.CanGoBack) return;
+        Workspace.GoBack();
+        e.Handled = true;
+    }
+
     private async void WindowKeyDown(object? sender, KeyEventArgs e)
     {
         if (!Workspace.PreviewOpen) return;

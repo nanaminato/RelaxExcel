@@ -22,7 +22,7 @@
 dotnet build RelaxCat.sln -c Release
 dotnet test RelaxCat.sln -c Release --no-build
 dotnet run --project tests/RelaxCat.App.SmokeTests -c Release --no-build -- --greenshot --excel
-dotnet publish src/RelaxCat.App -c Release -o artifacts/publish
+./tools/package-win-x64.ps1
 ```
 
 真实 Greenshot 检查需要当前没有其他 Greenshot，测试不会退出用户已有的实例。测试使用专用 F22/F23/F24，不修改用户的 PrintScreen 设置，输出仅保存在本地 artifacts 中。

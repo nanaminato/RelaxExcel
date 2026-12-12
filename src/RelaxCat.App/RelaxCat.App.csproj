@@ -3,7 +3,8 @@
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>Assets/relaxcat.ico</ApplicationIcon>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
+    <PublishSelfContained>false</PublishSelfContained>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -17,4 +18,9 @@
     <Content Include="Localization/*.json" ExcludeFromSingleFile="true" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../vendor/greenshot/*" Link="Providers/Greenshot/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="ExcludeReleaseSymbols" AfterTargets="ComputeFilesToPublish" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
 </Project>

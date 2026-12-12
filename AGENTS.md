@@ -13,3 +13,7 @@ Before changing code, determine which confirmed singularities are relevant. Deri
 Do not assume the whole repository is modeled. Use the minimum necessary context, discover candidates only for the current task or a real conflict, and never bulk-convert code into singularities.
 
 If confirmed intent changes, reevaluate affected decisions, code, tests, documentation, and environment. Expose contradictions rather than silently choosing one side.
+
+## Packaging
+
+Use the workspace RelaxPack via `./tools/package-win-x64.ps1` (see `docs/packaging.md`). Unless the user explicitly requests self-contained output, always publish and package framework-dependent builds only, including installers, portable ZIPs and local test releases.

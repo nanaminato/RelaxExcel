@@ -5,48 +5,53 @@
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="PageBrush">#1E1F22</SolidColorBrush>
-          <SolidColorBrush x:Key="SurfaceBrush">#2B2D30</SolidColorBrush>
-          <SolidColorBrush x:Key="RaisedBrush">#323438</SolidColorBrush>
-          <SolidColorBrush x:Key="WellBrush">#25262A</SolidColorBrush>
-          <SolidColorBrush x:Key="LineBrush">#414349</SolidColorBrush>
-          <SolidColorBrush x:Key="InkBrush">#E7E9EF</SolidColorBrush>
-          <SolidColorBrush x:Key="MutedBrush">#A1A5B1</SolidColorBrush>
-          <SolidColorBrush x:Key="AccentSoftBrush">#253A59</SolidColorBrush>
-          <SolidColorBrush x:Key="AccentInkBrush">#9CBCFF</SolidColorBrush>
-          <SolidColorBrush x:Key="AccentHoverBrush">#6C9BFF</SolidColorBrush>
-          <SolidColorBrush x:Key="AccentPressedBrush">#457BEA</SolidColorBrush>
-          <SolidColorBrush x:Key="ControlBrush">#3A3D43</SolidColorBrush>
-          <SolidColorBrush x:Key="ControlHoverBrush">#44474E</SolidColorBrush>
-          <SolidColorBrush x:Key="ControlPressedBrush">#4C5058</SolidColorBrush>
-          <SolidColorBrush x:Key="ControlBorderBrush">#4C5058</SolidColorBrush>
+          <SolidColorBrush x:Key="ShellBrush">#202020</SolidColorBrush>
+          <SolidColorBrush x:Key="PageBrush">#272727</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceBrush">#303030</SolidColorBrush>
+          <SolidColorBrush x:Key="RaisedBrush">#383838</SolidColorBrush>
+          <SolidColorBrush x:Key="WellBrush">#242424</SolidColorBrush>
+          <SolidColorBrush x:Key="LineBrush">#454545</SolidColorBrush>
+          <SolidColorBrush x:Key="InkBrush">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="MutedBrush">#C8C8C8</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentSoftBrush">#243D50</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentInkBrush">#76CFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentBrush">#60CDFF</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentHoverBrush">#54B6E3</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentPressedBrush">#49A2CA</SolidColorBrush>
+          <SolidColorBrush x:Key="OnAccentBrush">#101010</SolidColorBrush>
+          <SolidColorBrush x:Key="ControlBrush">#393939</SolidColorBrush>
+          <SolidColorBrush x:Key="ControlHoverBrush">#404040</SolidColorBrush>
+          <SolidColorBrush x:Key="ControlPressedBrush">#353535</SolidColorBrush>
+          <SolidColorBrush x:Key="ControlBorderBrush">#505050</SolidColorBrush>
           <SolidColorBrush x:Key="DangerBrush">#E4837B</SolidColorBrush>
           <SolidColorBrush x:Key="DangerSoftBrush">#3F2A2A</SolidColorBrush>
           <SolidColorBrush x:Key="OverlayBrush">#B3141620</SolidColorBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="PageBrush">#F3F4F7</SolidColorBrush>
+          <SolidColorBrush x:Key="ShellBrush">#EDF2F7</SolidColorBrush>
+          <SolidColorBrush x:Key="PageBrush">#F7F8FA</SolidColorBrush>
           <SolidColorBrush x:Key="SurfaceBrush">#FFFFFF</SolidColorBrush>
-          <SolidColorBrush x:Key="RaisedBrush">#F8F9FC</SolidColorBrush>
-          <SolidColorBrush x:Key="WellBrush">#EDEFF4</SolidColorBrush>
-          <SolidColorBrush x:Key="LineBrush">#DDE1E9</SolidColorBrush>
-          <SolidColorBrush x:Key="InkBrush">#222733</SolidColorBrush>
-          <SolidColorBrush x:Key="MutedBrush">#646C7D</SolidColorBrush>
-          <SolidColorBrush x:Key="AccentSoftBrush">#E5EEFF</SolidColorBrush>
-          <SolidColorBrush x:Key="AccentInkBrush">#2F5FC4</SolidColorBrush>
-          <SolidColorBrush x:Key="AccentHoverBrush">#3F79E8</SolidColorBrush>
-          <SolidColorBrush x:Key="AccentPressedBrush">#2A64D4</SolidColorBrush>
+          <SolidColorBrush x:Key="RaisedBrush">#F9FAFB</SolidColorBrush>
+          <SolidColorBrush x:Key="WellBrush">#F2F2F2</SolidColorBrush>
+          <SolidColorBrush x:Key="LineBrush">#E0E0E0</SolidColorBrush>
+          <SolidColorBrush x:Key="InkBrush">#1A1A1A</SolidColorBrush>
+          <SolidColorBrush x:Key="MutedBrush">#565656</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentSoftBrush">#E1EFFA</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentInkBrush">#005A9E</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentBrush">#0067C0</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentHoverBrush">#005FB1</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentPressedBrush">#00549E</SolidColorBrush>
+          <SolidColorBrush x:Key="OnAccentBrush">#FFFFFF</SolidColorBrush>
           <SolidColorBrush x:Key="ControlBrush">#FFFFFF</SolidColorBrush>
-          <SolidColorBrush x:Key="ControlHoverBrush">#F2F5FB</SolidColorBrush>
-          <SolidColorBrush x:Key="ControlPressedBrush">#E7ECF5</SolidColorBrush>
-          <SolidColorBrush x:Key="ControlBorderBrush">#D5DAE4</SolidColorBrush>
+          <SolidColorBrush x:Key="ControlHoverBrush">#F5F5F5</SolidColorBrush>
+          <SolidColorBrush x:Key="ControlPressedBrush">#EDEDED</SolidColorBrush>
+          <SolidColorBrush x:Key="ControlBorderBrush">#D6D6D6</SolidColorBrush>
           <SolidColorBrush x:Key="DangerBrush">#C0392B</SolidColorBrush>
           <SolidColorBrush x:Key="DangerSoftBrush">#FBEAE7</SolidColorBrush>
           <SolidColorBrush x:Key="OverlayBrush">#B3141620</SolidColorBrush>
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
-      <SolidColorBrush x:Key="AccentBrush">#568AF2</SolidColorBrush>
-      <Color x:Key="SystemAccentColor">#3574F0</Color>
+      <Color x:Key="SystemAccentColor">#0067C0</Color>
 
       <!-- Linear glyph set. Every path is authored in a 16x16 box and drawn stroke-only,
            so the same geometry works in both themes and inherits the button foreground. -->
@@ -71,14 +76,14 @@
     <Style Selector="Window">
       <Setter Property="Background" Value="{DynamicResource PageBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
-      <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI, Yu Gothic UI" />
+      <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI, Yu Gothic UI" />
     </Style>
     <Style Selector="TextBlock.muted">
       <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
       <Setter Property="FontSize" Value="12" />
     </Style>
     <Style Selector="TextBlock.heading">
-      <Setter Property="FontSize" Value="26" />
+      <Setter Property="FontSize" Value="28" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="TextBlock.field">
@@ -93,8 +98,8 @@
       <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
-      <Setter Property="CornerRadius" Value="6" />
-      <Setter Property="Padding" Value="14,7" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="14,6" />
       <Setter Property="MinHeight" Value="30" />
       <Setter Property="FontSize" Value="13" />
       <Setter Property="Cursor" Value="Hand" />
@@ -118,18 +123,18 @@
     <Style Selector="Button.primary">
       <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
-      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
     </Style>
     <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}" />
-      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
     </Style>
     <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
@@ -171,13 +176,27 @@
       <Setter Property="BorderThickness" Value="0" />
     </Style>
 
+    <Style Selector="Grid.rail">
+      <Setter Property="Width" Value="182" />
+    </Style>
+    <Style Selector="Window.compact Grid.rail">
+      <Setter Property="Width" Value="46" />
+    </Style>
+    <Style Selector="Window.compact TextBlock.railLabel">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Button.nav.active Border.indicator">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
     <Style Selector="Button.nav">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="FontSize" Value="14" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Left" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
-      <Setter Property="Padding" Value="14,11" />
+      <Setter Property="Padding" Value="0,9,6,9" />
     </Style>
     <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
@@ -222,7 +241,7 @@
       <Setter Property="Stroke" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="Button.primary Path.glyph">
-      <Setter Property="Stroke" Value="White" />
+      <Setter Property="Stroke" Value="{DynamicResource OnAccentBrush}" />
     </Style>
     <Style Selector="Button.quiet Path.glyph">
       <Setter Property="Stroke" Value="{DynamicResource MutedBrush}" />
@@ -352,13 +371,13 @@
       <Setter Property="MaxHeight" Value="{Binding $parent[TabControl].Bounds.Height}" />
     </Style>
     <Style Selector="TabControl.settings TabItem">
-      <Setter Property="MinWidth" Value="142" />
+      <Setter Property="MinWidth" Value="100" />
       <Setter Property="Padding" Value="12,10" />
       <Setter Property="Margin" Value="0,2,8,2" />
       <Setter Property="HorizontalContentAlignment" Value="Left" />
     </Style>
     <Style Selector="TabControl.settings TabItem:selected">
-      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentInkBrush}" />
     </Style>
     <Style Selector="TextBlock.section">
       <Setter Property="FontWeight" Value="SemiBold" />

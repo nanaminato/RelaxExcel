@@ -3,6 +3,7 @@
   "displayName": "简体中文",
   "sortOrder": 0,
   "strings": {
+    "GoBack": "返回 (Alt+←)",
     "DestructiveRemoved": "破坏性移除",
     "DestructiveStyleCleanup": "破坏性样式清理（危险、有损）",
     "DestructiveStyleCleanupHint": "默认关闭。将所有命名样式和基础样式折叠为 Normal，尽力展开直接格式，再删除未使用和重复样式。可能改变外观、继承、样式身份和自动化行为。保留 VBA，但宏的行为可能失效。未知结构引用仍会阻止修改。只写入新副本，不修改源文件。仅校验结构，不保证视觉或行为等价。更改选项后请重新分析。",

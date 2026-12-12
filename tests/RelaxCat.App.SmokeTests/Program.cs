@@ -120,6 +120,19 @@ Check(Label(Control<Button>("ImportButton")) == "导入图片", "Chinese UI miss
 Check(Control<Grid>("HomePage").GetVisualDescendants().OfType<TextBox>().Any(t => t.Name == "QuickScale") && !Control<Grid>("HomePage").GetVisualDescendants().OfType<TextBox>().Any(t => t.Name == "RulesEditor"), "Home is missing quick settings or contains detailed settings");
 Check(window.ActualThemeVariant == ThemeVariant.Dark, "Default dark theme was not applied at startup");
 Capture("desktop-empty-dark.png");
+var back = Control<Button>("BackButton");
+Check(!back.IsEnabled, "An empty navigation history allowed back");
+Click(Control<Button>("SettingsButton"));
+Click(Control<Button>("SettingsButton"));
+Click(Control<Button>("ExcelToolButton"));
+Check(!Control<Button>("ImportButton").IsVisible && !Control<Button>("ExportButton").IsVisible,
+    "Workspace commands leaked into the Excel page");
+Click(back);
+Check(window.Workspace.SettingsOpen, "Back skipped the settings page");
+window.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Left, KeyModifiers = KeyModifiers.Alt });
+Dispatcher.UIThread.RunJobs();
+Check(window.Workspace.HomeOpen && !back.IsEnabled && Control<Button>("ImportButton").IsVisible,
+    $"Alt+Left: home={window.Workspace.HomeOpen}, back={back.IsEnabled}, import={Control<Button>("ImportButton").IsVisible}");
 Click(Control<Button>("ThemeButton"));
 Click(Control<Button>("SettingsButton"));
 var settings = Control<SettingsView>("SettingsPage");
@@ -149,10 +162,13 @@ Capture("settings-excel.png");
 // Narrow layout check: two columns must still fit at the minimum window width, and any
 // overflow has to stay reachable through the pane's own scroll range.
 window.Width = 1000; window.Height = 680; Dispatcher.UIThread.RunJobs();
+var homeLabel = Control<Button>("HomeButton").GetVisualDescendants().OfType<TextBlock>().Single();
+Check(!homeLabel.IsVisible && Control<Button>("HomeButton").IsVisible, "Compact navigation lost its icon or retained its label");
 var excelScroll = settings.FindControl<ScrollViewer>("ExcelScroll")!;
 Check(excelScroll.Extent.Height > excelScroll.Viewport.Height && excelScroll.Viewport.Height > 0, "Narrow settings page clipped without a scroll range");
 Capture("settings-excel-narrow.png");
 window.Width = 1280; window.Height = 850; Dispatcher.UIThread.RunJobs();
+Check(homeLabel.IsVisible, "Expanded navigation did not restore labels");
 tabs.SelectedIndex = 2; Dispatcher.UIThread.RunJobs();
 var language = settings.FindControl<ComboBox>("LanguageSelector")!;
 language.SelectedIndex = 1; Dispatcher.UIThread.RunJobs();

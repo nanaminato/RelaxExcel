@@ -10,7 +10,7 @@ namespace RelaxCat.App.Models;
 
 public sealed class WorkspaceModel : ObservableModel, IDisposable
 {
-    private bool settingsOpen, busy, previewOpen, previewLoading, dropActive, excelToolOpen, excelBatchOpen;
+    private bool busy, previewOpen, previewLoading, dropActive;
     private int themeIndex;
     private string message = "";
     private double progress, previewZoom = 1;
@@ -99,14 +99,42 @@ public sealed class WorkspaceModel : ObservableModel, IDisposable
     public bool IsBusy { get => busy; set { if (Set(ref busy, value)) { if (value) DropActive = false; Notify(nameof(IsIdle)); Notify(nameof(CanExport)); Notify(nameof(CanRemoveAll)); Notify(nameof(CanRemoveExported)); Notify(nameof(CanApplyCapture)); } } }
     public bool DropActive { get => dropActive; set => Set(ref dropActive, value); }
     public bool IsIdle => !IsBusy;
-    public bool SettingsOpen { get => settingsOpen; set { if (Set(ref settingsOpen, value)) Notify(nameof(HomeOpen)); } }
-    public bool ExcelToolOpen { get => excelToolOpen; set { if (Set(ref excelToolOpen, value)) Notify(nameof(HomeOpen)); } }
-    public bool ExcelBatchOpen { get => excelBatchOpen; set { if (Set(ref excelBatchOpen, value)) Notify(nameof(HomeOpen)); } }
-    public bool HomeOpen => !SettingsOpen && !ExcelToolOpen && !ExcelBatchOpen;
-    public void ShowHome() { SettingsOpen = false; ExcelToolOpen = false; ExcelBatchOpen = false; }
-    public void ShowSettings() { ExcelToolOpen = false; ExcelBatchOpen = false; SettingsOpen = true; }
-    public void ShowExcelTool() { SettingsOpen = false; ExcelBatchOpen = false; ExcelToolOpen = true; }
-    public void ShowExcelBatch() { SettingsOpen = false; ExcelToolOpen = false; ExcelBatchOpen = true; }
+    private enum Page { Home, Settings, ExcelTool, ExcelBatch }
+    private Page currentPage;
+    private readonly List<Page> history = [];
+    public bool SettingsOpen => currentPage == Page.Settings;
+    public bool ExcelToolOpen => currentPage == Page.ExcelTool;
+    public bool ExcelBatchOpen => currentPage == Page.ExcelBatch;
+    public bool HomeOpen => currentPage == Page.Home;
+    public bool CanGoBack => history.Count > 0;
+    public void ShowHome() => Navigate(Page.Home);
+    public void ShowSettings() => Navigate(Page.Settings);
+    public void ShowExcelTool() => Navigate(Page.ExcelTool);
+    public void ShowExcelBatch() => Navigate(Page.ExcelBatch);
+
+    public void GoBack()
+    {
+        if (!CanGoBack || PreviewOpen) return;
+        var previous = history[^1];
+        history.RemoveAt(history.Count - 1);
+        Navigate(previous, remember: false);
+    }
+
+    private void Navigate(Page page, bool remember = true)
+    {
+        if (page == currentPage) return;
+        if (remember)
+        {
+            if (history.Count == 32) history.RemoveAt(0);
+            history.Add(currentPage);
+        }
+        currentPage = page;
+        Notify(nameof(HomeOpen));
+        Notify(nameof(SettingsOpen));
+        Notify(nameof(ExcelToolOpen));
+        Notify(nameof(ExcelBatchOpen));
+        Notify(nameof(CanGoBack));
+    }
     public int LanguageIndex
     {
         get => Text.AvailableLanguages.ToList().FindIndex(language => language.Culture == Text.CurrentCulture);

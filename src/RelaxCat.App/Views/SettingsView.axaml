@@ -10,7 +10,7 @@
 
     <!-- Pages use two balanced columns and centre themselves on wide screens instead of
          leaving a fixed 680px block stuck to the left edge. -->
-    <TabControl Grid.Row="1" FontSize="13" TabStripPlacement="Left" Classes="settings">
+    <TabControl Grid.Row="1" FontSize="13" TabStripPlacement="Top" Classes="settings">
       <TabItem FontSize="13" Header="{Binding Text[SizingTab]}">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
           <Grid MaxWidth="1040" HorizontalAlignment="Stretch" ColumnDefinitions="*,*" ColumnSpacing="40" Margin="26,12,16,24" IsEnabled="{Binding IsIdle}">

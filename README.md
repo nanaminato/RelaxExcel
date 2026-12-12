@@ -8,16 +8,18 @@ Windows 截图收集与 Excel 排版工具。支持图片或文件夹拖入、�
 
 在 [Releases](https://github.com/nanaminato/relaxcat/releases) 查看实际可用的版本、对应源码和验证范围。预发行版仅用于评估，不将旧版本的验证结果套用到新算法。若没有符合需求的附件，请按下文从源码构建。
 
-Windows x64 便携包采用以下命名；具体提供哪些附件以该版本发布页为准。解压后进入 `RelaxCat-v<版本>-win-x64` 文件夹运行 `RelaxCat.App.exe`：
+当前使用 [RelaxPack 构建](docs/packaging.md)。除非用户明确要求自包含，安装包和便携包均依赖目标机的 [.NET 10 x64 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)，无需单独安装 Desktop Runtime。历史附件可能采用不同格式。
 
-- **完整便携版**（`RelaxCat-v*-win-x64.zip`）：包含 .NET 10 运行时，无需另行安装。
-- **轻量版**（`RelaxCat-v*-win-x64-framework-dependent.zip`）：不含运行时，需要安装 [.NET 10 x64 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)。不要求 Desktop Runtime；只有 .NET 8/9 不能代替 .NET 10。
+- 安装版 `RelaxCat-<版本>-Setup.exe` 按当前用户安装，并创建开始菜单快捷方式。
+- 便携版 `RelaxCat-<版本>-portable.zip` 请完整解压到独立目录，运行 `RelaxCat.App.exe`。
 
 需要 Windows 10 或更新版本、x64。图片导出需要本机安装桌面版 Microsoft Excel；图片导入、预览及离线样式分析/优化不需要 Excel。捆绑 Greenshot 另需 .NET Framework 4.8。
 
 ## 界面预览
 
-以下历史截图使用合成样例展示布局；具体选项与文案以运行版本为准，截图中的计数不代表其他工作簿的优化效果。
+界面采用 Windows 11 Fluent 风格。窗口变窄时左侧导航自动收为图标，悬停可查看提示。使用左上角返回按钮或 Alt+← 回到上一页。图片导入与导出命令在图片工作台显示，其他页面仍可直接拖入图片或文件夹。
+
+工作台和 Excel 排版设置展示新版界面，放大预览与 Excel 优化页面沿用历史截图。截图使用合成样例，计数不代表其他工作簿的优化效果。
 
 | 图片工作台（浅色） | 图片工作台（深色） |
 | :---: | :---: |

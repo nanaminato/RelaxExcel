@@ -3,6 +3,7 @@
   "displayName": "English",
   "sortOrder": 20,
   "strings": {
+    "GoBack": "Back (Alt+←)",
     "DestructiveRemoved": "Destructive removals",
     "DestructiveStyleCleanup": "Destructive style cleanup (dangerous, lossy)",
     "DestructiveStyleCleanupHint": "Off by default. Collapse all named/base styles to Normal, flatten direct formatting best-effort, then remove unused and duplicate styles. May change appearance, inheritance, named-style identities and automation. VBA is retained but its behavior may break. Unknown structural references still block changes. Writes a new copy; the source stays unchanged. Verification checks structure only, NOT visual or behavioral equivalence. Analyze again after changing options.",

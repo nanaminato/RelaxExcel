@@ -5,28 +5,29 @@
         x:Class="RelaxCat.App.MainWindow" x:DataType="models:WorkspaceModel" x:CompileBindings="True"
         Icon="/Assets/relaxcat.ico" Title="RelaxCat" Width="1280" Height="850" MinWidth="1000" MinHeight="680"
         KeyDown="WindowKeyDown">
-  <Grid RowDefinitions="68,*,Auto">
+  <Grid RowDefinitions="56,*,Auto">
     <!-- Desktop shell. Detailed configuration lives on SettingsView. -->
-    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" IsEnabled="{Binding !PreviewOpen}">
-      <Grid ColumnDefinitions="Auto,*,Auto" Margin="22,0">
-        <Image Source="/Assets/relaxcat.png" Width="34" Height="34" VerticalAlignment="Center" />
-        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
-          <TextBlock Text="RelaxCat" FontSize="18" FontWeight="SemiBold" />
-          <TextBlock Classes="muted" Text="{Binding Text[Tagline]}" />
-        </StackPanel>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+    <Border Background="{DynamicResource ShellBrush}" IsEnabled="{Binding !PreviewOpen}">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="10,0,18,0">
+        <Button x:Name="BackButton" Classes="quiet" Click="BackClicked" IsEnabled="{Binding CanGoBack}"
+                ToolTip.Tip="{Binding Text[GoBack]}" AutomationProperties.Name="{Binding Text[GoBack]}" Padding="12,8">
+          <Path Classes="glyph" Data="{StaticResource IconChevronLeft}" />
+        </Button>
+        <Image Grid.Column="1" Source="/Assets/relaxcat.png" Width="26" Height="26" Margin="10,0" />
+        <TextBlock Grid.Column="2" Text="RelaxCat" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold" />
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button x:Name="ThemeButton" Classes="quiet" Click="ToggleThemeClicked" Padding="9,7"
                   ToolTip.Tip="{Binding Text[ThemeHint]}" AutomationProperties.Name="{Binding Text[Theme]}">
             <Path Classes="glyph" Data="{StaticResource IconTheme}" />
           </Button>
-          <Border Width="1" Height="18" Background="{DynamicResource LineBrush}" Margin="2,0" />
-          <Button x:Name="ImportButton" Click="ImportClicked" IsEnabled="{Binding IsIdle}">
+          <Border Width="1" Height="18" IsVisible="{Binding HomeOpen}" Background="{DynamicResource LineBrush}" Margin="2,0" />
+          <Button x:Name="ImportButton" IsVisible="{Binding HomeOpen}" Click="ImportClicked" IsEnabled="{Binding IsIdle}">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <Path Classes="glyph" Data="{StaticResource IconImport}" />
               <TextBlock Text="{Binding Text[Import]}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button x:Name="ExportButton" Classes="primary" Click="ExportClicked" IsEnabled="{Binding CanExport}">
+          <Button x:Name="ExportButton" IsVisible="{Binding HomeOpen}" Classes="primary" Click="ExportClicked" IsEnabled="{Binding CanExport}">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <Path Classes="glyph" Data="{StaticResource IconExport}" />
               <TextBlock Text="{Binding Text[Export]}" VerticalAlignment="Center" />
@@ -36,44 +37,55 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1" ColumnDefinitions="174,*" IsEnabled="{Binding !PreviewOpen}">
-      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
-        <StackPanel Margin="10,22" Spacing="6">
-          <Button x:Name="HomeButton" Classes="nav" Classes.active="{Binding HomeOpen}" Click="HomeClicked">
-            <StackPanel Orientation="Horizontal" Spacing="10">
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Background="{DynamicResource ShellBrush}" IsEnabled="{Binding !PreviewOpen}">
+      <Grid Classes="rail" RowDefinitions="Auto,*,Auto,Auto" Margin="6,6,6,10">
+        <StackPanel Spacing="4">
+          <Button x:Name="HomeButton" Classes="nav" Classes.active="{Binding HomeOpen}" Click="HomeClicked"
+                  ToolTip.Tip="{Binding Text[Workspace]}" AutomationProperties.Name="{Binding Text[Workspace]}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Border Classes="indicator" Width="3" Height="16" CornerRadius="2" />
               <Path Classes="glyph" Data="{StaticResource IconPicture}" />
-              <TextBlock Text="{Binding Text[Workspace]}" VerticalAlignment="Center" />
+              <TextBlock Classes="railLabel" Text="{Binding Text[Workspace]}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button x:Name="SettingsButton" Classes="nav" Classes.active="{Binding SettingsOpen}" Click="SettingsClicked">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <Path Classes="glyph" Data="{StaticResource IconSliders}" />
-              <TextBlock Text="{Binding Text[Settings]}" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button x:Name="ExcelToolButton" Classes="nav" Classes.active="{Binding ExcelToolOpen}" Click="ExcelToolClicked">
-            <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button x:Name="ExcelToolButton" Classes="nav" Classes.active="{Binding ExcelToolOpen}" Click="ExcelToolClicked"
+                  ToolTip.Tip="{Binding Text[ExcelToolNav]}" AutomationProperties.Name="{Binding Text[ExcelToolNav]}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Border Classes="indicator" Width="3" Height="16" CornerRadius="2" />
               <Path Classes="glyph" Data="{StaticResource IconSheet}" />
-              <TextBlock Text="{Binding Text[ExcelToolNav]}" VerticalAlignment="Center" />
+              <TextBlock Classes="railLabel" Text="{Binding Text[ExcelToolNav]}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button x:Name="ExcelBatchButton" Classes="nav" Classes.active="{Binding ExcelBatchOpen}" Click="ExcelBatchClicked">
-            <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button x:Name="ExcelBatchButton" Classes="nav" Classes.active="{Binding ExcelBatchOpen}" Click="ExcelBatchClicked"
+                  ToolTip.Tip="{Binding Text[ExcelBatchNav]}" AutomationProperties.Name="{Binding Text[ExcelBatchNav]}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Border Classes="indicator" Width="3" Height="16" CornerRadius="2" />
               <Path Classes="glyph" Data="{StaticResource IconBatch}" />
-              <TextBlock Text="{Binding Text[ExcelBatchNav]}" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Border Height="1" Background="{DynamicResource LineBrush}" Margin="6,20,6,10" />
-          <TextBlock Classes="muted" Text="{Binding CaptureStatus}" TextWrapping="Wrap" Margin="10,0" />
-          <Button x:Name="CaptureSettingsButton" Classes="nav" Click="CaptureSettingsClicked">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <Path Classes="glyph" Data="{StaticResource IconCapture}" />
-              <TextBlock Text="{Binding Text[CaptureTab]}" VerticalAlignment="Center" />
+              <TextBlock Classes="railLabel" Text="{Binding Text[ExcelBatchNav]}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </StackPanel>
-      </Border>
-      <Grid Grid.Column="1">
+        <TextBlock Grid.Row="1" Classes="muted railLabel" Text="{Binding CaptureStatus}" VerticalAlignment="Bottom" TextWrapping="Wrap" Margin="12,8" />
+          <Button Grid.Row="2" x:Name="CaptureSettingsButton" Classes="nav" Click="CaptureSettingsClicked"
+                  ToolTip.Tip="{Binding CaptureStatus}" AutomationProperties.Name="{Binding Text[CaptureTab]}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Border Classes="indicator" Width="3" Height="16" CornerRadius="2" />
+              <Path Classes="glyph" Data="{StaticResource IconCapture}" />
+              <TextBlock Classes="railLabel" Text="{Binding Text[CaptureTab]}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Row="3" x:Name="SettingsButton" Classes="nav" Classes.active="{Binding SettingsOpen}" Click="SettingsClicked"
+                  ToolTip.Tip="{Binding Text[Settings]}" AutomationProperties.Name="{Binding Text[Settings]}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Border Classes="indicator" Width="3" Height="16" CornerRadius="2" />
+              <Path Classes="glyph" Data="{StaticResource IconSliders}" />
+              <TextBlock Classes="railLabel" Text="{Binding Text[Settings]}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+      </Grid>
+      <Border Grid.Column="1" Background="{DynamicResource PageBrush}" CornerRadius="8,0,0,0"
+              BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,1,0,0">
+        <Grid>
         <Grid x:Name="HomePage" RowDefinitions="Auto,Auto,*" Margin="26,24,18,12" IsVisible="{Binding HomeOpen}">
           <Grid ColumnDefinitions="*,Auto" Margin="8,0,12,20">
             <StackPanel Spacing="7">
@@ -187,7 +199,8 @@
                              AnalyzeRequested="AnalyzeExcelRequested" OptimizeRequested="OptimizeExcelRequested" />
         <views:ExcelBatchView x:Name="ExcelBatchPage" IsVisible="{Binding ExcelBatchOpen}"
                               ScanRequested="ScanExcelBatchRequested" RunRequested="RunExcelBatchRequested" />
-      </Grid>
+        </Grid>
+      </Border>
     </Grid>
 
     <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,8">

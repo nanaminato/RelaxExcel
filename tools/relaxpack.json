@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "product": { "id": "RelaxCat", "name": "RelaxCat", "version": "0.0.0", "publisher": "nanaminato" },
+  "scope": "user",
+  "registerInstalledApp": true,
+  "installedAppIcon": "RelaxCat.App.exe",
+  "launchAfterInstall": "RelaxCat.App.exe",
+  "shortcuts": [{ "name": "RelaxCat", "location": "startMenu", "target": "RelaxCat.App.exe" }],
+  "sources": [{ "directory": "payload" }],
+  "compression": "solidBrotli",
+  "portableZip": true
+}

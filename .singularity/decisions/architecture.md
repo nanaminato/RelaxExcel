@@ -94,7 +94,7 @@ Upstream: S-UI-001, S-I18N-001, S-IMPORT-001
 
 Decision: Use Avalonia with a dark, three-pane desktop-tool layout and an in-session Chinese/Japanese language switch. Maintain paired translations for application labels and status messages; append original exception details as diagnostics. Run image decoding off the UI thread, export on the COM STA worker, and cancel between files/shapes. Completed work remains when cancelled; under S-EXCEL-008, re-exporting clears pictures from the target worksheet and exports the selected queue again.
 
-Reason: Implements the IDEA-style direction and both languages while keeping the first slice small. Explicit replacement/cancellation semantics avoid pretending Office mutations are transactional.
+Reason: Originally implemented the former IDEA-style direction and both languages while keeping the first slice small. Explicit replacement/cancellation semantics avoid pretending Office mutations are transactional.
 
 Evidence: Original `src/RelaxCat.App/MainWindow.cs` (replaced by `MainWindow.axaml` and `MainWindow.axaml.cs` under D-UI-002). The original full-queue export and three-pane arrangement are superseded by the human's S-UI-002 / S-IMPORT-002 instruction.
 
@@ -106,7 +106,7 @@ Upstream: S-UI-001, S-UI-002, S-UI-003, S-I18N-001, S-IMPORT-001, S-IMPORT-002, 
 
 Decision: Declare the application theme resources, main shell/gallery/lightbox, and settings tabs in Avalonia XAML, with C# code-behind for platform interactions and observable models for state. The home page retains design scale and compact layout only. A separate settings view has sizing/rules, Excel layout, appearance/language, and capture/monitoring pages. Theme dictionaries supply light/dark semantic brushes; both themes and live language switching also apply to existing cards and preview. Capture actions stay visible below scrolling details.
 
-Reason: Preserves the IDEA-style desktop-tool direction while following the human's explicit XAML, simpler-home and theme requirements. Shared setting bindings avoid duplicate values between home and settings.
+Reason: Uses Windows 11 Fluent styling with adaptive navigation, page-specific commands, back history and horizontal settings tabs while following the human's explicit XAML, simpler-home and theme requirements. Shared setting bindings avoid duplicate values between home and settings.
 
 Evidence: `src/RelaxCat.App/App.axaml`, `src/RelaxCat.App/MainWindow.axaml`, `src/RelaxCat.App/Views/SettingsView.axaml`, `src/RelaxCat.App/Models/`, `tests/RelaxCat.App.SmokeTests/Program.cs`.
 
