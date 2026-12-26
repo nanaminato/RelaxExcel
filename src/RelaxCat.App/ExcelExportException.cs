@@ -1,5 +1,7 @@
 namespace RelaxCat.App;
 
+internal sealed class ExcelLowIntegrityException : Exception;
+
 internal sealed class ExcelExportException(string stageKey, Exception cause, string? fileName = null)
     : Exception(cause.Message, cause)
 {

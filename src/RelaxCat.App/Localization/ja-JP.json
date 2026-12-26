@@ -151,6 +151,7 @@
     "ExportStageInsertPicture": "画像「{0}」の挿入",
     "ExportStageSelectPictures": "出力した画像の選択",
     "PreparingExcel": "Excel を準備中…",
+    "ExcelLowIntegrity": "RelaxCat が低整合性レベルで実行されているため、Excel に出力できません。通常のインストール先から起動するか、Rider で「RelaxCat.App (dotnet)」を選んで再実行してください。",
     "Exporting": "出力中",
     "Exported": "出力完了。Excel でブックを保存してください",
     "ExportCancelled": "出力をキャンセルしました。挿入済み画像は保持されます",

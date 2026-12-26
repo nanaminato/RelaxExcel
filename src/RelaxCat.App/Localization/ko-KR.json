@@ -151,6 +151,7 @@
     "ExportStageInsertPicture": "이미지 ‘{0}’ 삽입",
     "ExportStageSelectPictures": "내보낸 이미지 선택",
     "PreparingExcel": "Excel 준비 중…",
+    "ExcelLowIntegrity": "Windows에서 RelaxCat이 낮은 무결성 수준으로 실행되어 Excel 내보내기를 시작할 수 없습니다. 설치 폴더에서 실행하거나 Rider에서 ‘RelaxCat.App (dotnet)’을 선택해 다시 실행하세요.",
     "Exporting": "내보내는 중",
     "Exported": "내보내기를 완료했습니다. Excel에서 통합 문서를 저장하세요.",
     "ExportCancelled": "내보내기를 취소했습니다. 이미 삽입한 이미지는 유지됩니다",

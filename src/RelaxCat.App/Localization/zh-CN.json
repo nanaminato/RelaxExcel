@@ -151,6 +151,7 @@
     "ExportStageInsertPicture": "插入图片「{0}」",
     "ExportStageSelectPictures": "选中导出的图片",
     "PreparingExcel": "正在准备 Excel…",
+    "ExcelLowIntegrity": "Windows 正以低完整性运行 RelaxCat，无法启动 Excel 导出。请从正常安装目录启动，或在 Rider 中选择「RelaxCat.App (dotnet)」重新运行。",
     "Exporting": "正在导出",
     "Exported": "导出完成，请在 Excel 中保存工作簿",
     "ExportCancelled": "导出已取消，已插入图片保留",

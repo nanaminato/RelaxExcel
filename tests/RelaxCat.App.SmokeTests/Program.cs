@@ -28,6 +28,28 @@ if (args.Contains("--excel-diagnostics-model-only"))
 AppBuilder.Configure<DesktopApp>().UseHeadless(new AvaloniaHeadlessPlatformOptions
     { UseHeadlessDrawing = false }).UseSkia().SetupWithoutStarting();
 Directory.CreateDirectory("artifacts");
+if (args.Contains("--excel-low-integrity"))
+{
+    Check(ExcelProcessIntegrity.IsLow(), "Run this check with a low-integrity apphost.");
+    var isolated = new RelaxCat.App.Models.SettingsStore(Path.GetFullPath($"artifacts/integrity-{Guid.NewGuid():N}.json"));
+    var restricted = new MainWindow(isolated);
+    restricted.Show();
+    try
+    {
+        var model = restricted.Workspace;
+        foreach (var pack in model.Text.AvailableLanguages)
+        {
+            model.Text.CurrentCulture = pack.Culture;
+            Complete(restricted.ExportAsync());
+            Check(model.CanExport && model.Message == model.Text["ExcelLowIntegrity"] &&
+                  model.Message.Contains("RelaxCat.App (dotnet)", StringComparison.Ordinal),
+                $"Missing low-integrity launch guidance for {pack.Culture}");
+        }
+    }
+    finally { restricted.Close(); }
+    Console.WriteLine("PASS: low-integrity export reports the Rider configuration and leaves the workspace usable.");
+    return;
+}
 LocalizationChecks.Run();
 ExtensionDiagnosticsChecks.Run();
 NamedStyleFixtureChecks.Run();

@@ -47,6 +47,17 @@ dotnet run --project src/RelaxCat.App -c Release
 
 也可启动构建生成的 `src/RelaxCat.App/bin/Release/net10.0-windows/RelaxCat.App.exe`。
 
+**在 Rider 中调试 Excel 导出**时，选择 `Debug | Any CPU` 和运行配置 `RelaxCat.App (dotnet)`。它会先构建项目，再从当前构建的输出目录用 `C:\Program Files\dotnet\dotnet.exe` 启动 `RelaxCat.App.dll`。如果本机的 .NET 安装在其他位置，请在运行配置中调整可执行文件路径。
+
+如果项目目录带有 Windows 低完整性标签，直接运行生成的 exe 可能让 Excel 也以低完整性启动，导致新建工作簿长时间等待或报错。RelaxCat 会在启动 Excel 前提示如何重新运行。也可以在普通 PowerShell 中从仓库根目录运行以下命令，无需管理员权限。
+
+```powershell
+dotnet build src/RelaxCat.App -c Debug
+dotnet ./src/RelaxCat.App/bin/Debug/net10.0-windows/RelaxCat.App.dll
+```
+
+## 导出图片
+
 1. 点击「导入图片」选择本地 PNG、JPEG 或 BMP，或把多张图片、文件夹直接拖入窗口——文件夹会递归导入子文件夹中的图片。首页以卡片展示每张图片；取消「参与导出」勾选可保留图片但不导出。卡片上的「复制」复制原始图片到剪贴板，「移除」只移出队列，不删除源文件。
 2. 点击缩略图打开放大预览：支持适应窗口、缩放与滚动、上一张/下一张，左右方向键切换，Esc 或点击背景关闭。预览中的勾选框与卡片同步。
 3. 首页提供默认缩放比例、节省空间排列、排序与全部移除。点击左侧「设置」或「详细设置」，在「尺寸与规则」「Excel 排版」「外观与语言」独立设置页面调整其他选项。空模板使用 Excel 默认模板。顶部「切换明暗」也可快速切换主题。
@@ -144,10 +155,12 @@ dotnet run --project tests/RelaxCat.App.SmokeTests -c Release --no-build -- --ex
 # 只跑 Excel 批量优化页面流程
 dotnet run --project tests/RelaxCat.App.SmokeTests -c Release --no-build -- --excel-batch-only
 # 可选：实际启动测试专用 Excel，导出并验证，然后关闭该测试实例
-dotnet run --project tests/RelaxCat.App.SmokeTests -c Release --no-build -- --excel
+dotnet ./tests/RelaxCat.App.SmokeTests/bin/Release/net10.0-windows/RelaxCat.App.SmokeTests.dll --excel
+# 仅在带低完整性标签的构建目录中，通过 exe 验证导出提示，不应启动 Excel
+./tests/RelaxCat.App.SmokeTests/bin/Release/net10.0-windows/RelaxCat.App.SmokeTests.exe --excel-low-integrity
 # 可选：真实 Greenshot 截图链路、切换、异常退出、关闭清理
 # 需要没有其他 Greenshot 正在运行；测试恢复鼠标原位置，只清理自己的进程
-dotnet run --project tests/RelaxCat.App.SmokeTests -c Release --no-build -- --greenshot --excel
+dotnet ./tests/RelaxCat.App.SmokeTests/bin/Release/net10.0-windows/RelaxCat.App.SmokeTests.dll --greenshot --excel
 ```
 
 以上是验证命令，不是本分支全部通过的声明。Core 测试包含 Excel 样式分析、去重映射、包保留、合并单元格与批量扫描/继续处理的用例；无界面冒烟测试用于检查页面与模型流程，不能代替 Windows 桌面与 Excel 实测。版本化验证记录见 [样式引用图验证](docs/excel-style-graph-validation.md) 和 [有损模式验证](docs/destructive-style-cleanup.md#verification-performed)。直接集成 Windows 原生截图工具及更多图片格式仍待后续实现。产品意图入口为 `.singularity/README.md`，截图集成验证记录为 `docs/capture-validation.md`，Excel 样式优化记录为 `docs/excel-style-optimizer.md`。

@@ -87,6 +87,7 @@ public sealed class ExcelSession : IExcelTarget, IDisposable
                 Release(workbook); workbook = null;
                 Release(app); app = null;
             }
+            if (app is null && ExcelProcessIntegrity.IsLow()) throw new ExcelLowIntegrityException();
             try
             {
                 app ??= Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application")

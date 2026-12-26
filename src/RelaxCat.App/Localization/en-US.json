@@ -151,6 +151,7 @@
     "ExportStageInsertPicture": "Inserting picture “{0}”",
     "ExportStageSelectPictures": "Selecting exported pictures",
     "PreparingExcel": "Preparing Excel…",
+    "ExcelLowIntegrity": "Windows is running RelaxCat at low integrity. Excel export cannot start. Launch the installed app or select “RelaxCat.App (dotnet)” in Rider and run again.",
     "Exporting": "Exporting",
     "Exported": "Export complete. Save the workbook in Excel.",
     "ExportCancelled": "Export cancelled; inserted images are kept",
