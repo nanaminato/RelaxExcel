@@ -29,7 +29,19 @@ public sealed partial class MainWindow : Window
         Workspace = new WorkspaceModel(store);
         InitializeComponent();
         AddHandler(KeyDownEvent, BackKeyDown, RoutingStrategies.Tunnel);
-        SizeChanged += (_, e) => Classes.Set("compact", e.NewSize.Width < 1160);
+        SizeChanged += (_, e) =>
+        {
+            Classes.Set("compact", e.NewSize.Width < 1160);
+            Classes.Set("narrow", e.NewSize.Width < 960);
+            Classes.Set("small", e.NewSize.Width < 760);
+            Classes.Set("short", e.NewSize.Height < 680);
+        };
+        // WorkingArea is in device pixels. Keep room for the native frame and title bar.
+        if ((Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } screen)
+        {
+            Width = Math.Clamp(screen.WorkingArea.Width / screen.Scaling - 32, MinWidth, Width);
+            Height = Math.Clamp(screen.WorkingArea.Height / screen.Scaling - 56, MinHeight, Height);
+        }
         // The window covers every page, so one drop target serves the whole app; files and folders both import.
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragEnterEvent, WindowDragOver);
@@ -45,6 +57,15 @@ public sealed partial class MainWindow : Window
             Workspace.Dispose(); clipboardBitmap?.Dispose();
             excel.Dispose(waitForWorker: !Workspace.ExcelExportPending);
         };
+    }
+
+    private void GallerySizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (Gallery.ItemsPanelRoot is not WrapPanel panel || e.NewSize.Width <= 0) return;
+        // Divide the actual viewport (after navigation, padding and scrollbar) into whole cards.
+        var columns = Math.Max(1, Math.Floor(e.NewSize.Width / 264));
+        panel.ItemWidth = Math.Floor(e.NewSize.Width / columns);
+        Gallery.Classes.Set("dense", panel.ItemWidth < 306);
     }
 
     private void BackClicked(object? sender, RoutedEventArgs e) => Workspace.GoBack();
@@ -200,6 +221,7 @@ public sealed partial class MainWindow : Window
             }
             else Workspace.Message = Workspace.Text["ExportCancelled"];
         }
+        catch (ExcelLowIntegrityException) { Workspace.Message = Workspace.Text["ExcelLowIntegrity"]; }
         catch (ExcelExportException error) { Workspace.Message = Workspace.Text["ExportError"] + error.Describe(key => Workspace.Text[key]); }
         catch (Exception error) { Workspace.Message = Workspace.Text["ExportError"] + error.Message; }
         finally { operation?.Dispose(); operation = null; Workspace.IsBusy = false; }

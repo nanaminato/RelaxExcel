@@ -142,6 +142,9 @@ Check(Label(Control<Button>("ImportButton")) == "导入图片", "Chinese UI miss
 Check(Control<Grid>("HomePage").GetVisualDescendants().OfType<TextBox>().Any(t => t.Name == "QuickScale") && !Control<Grid>("HomePage").GetVisualDescendants().OfType<TextBox>().Any(t => t.Name == "RulesEditor"), "Home is missing quick settings or contains detailed settings");
 Check(window.ActualThemeVariant == ThemeVariant.Dark, "Default dark theme was not applied at startup");
 Capture("desktop-empty-dark.png");
+window.Width = 640; window.Height = 480; Dispatcher.UIThread.RunJobs();
+Capture("desktop-empty-minimum.png");
+window.Width = 1280; window.Height = 850; Dispatcher.UIThread.RunJobs();
 var back = Control<Button>("BackButton");
 Check(!back.IsEnabled, "An empty navigation history allowed back");
 Click(Control<Button>("SettingsButton"));
@@ -161,6 +164,7 @@ var settings = Control<SettingsView>("SettingsPage");
 Check(settings.IsVisible && !Control<Grid>("HomePage").IsVisible, "Settings did not open as a separate page");
 var tabs = settings.GetVisualDescendants().OfType<TabControl>().Single();
 Capture("settings-sizing.png");
+ResponsiveChecks.CheckSettings(window, tabs, Capture);
 tabs.SelectedIndex = 1; Dispatcher.UIThread.RunJobs();
 var horizontalUnit = settings.FindControl<ComboBox>("HorizontalGapUnitSelector")!;
 var verticalUnit = settings.FindControl<ComboBox>("VerticalGapUnitSelector")!;
@@ -181,14 +185,19 @@ Check(window.Icon is not null, "Window icon missing");
 Check(configured.HorizontalGapUnit == GapUnit.Cells && configured.VerticalGapUnit == GapUnit.Cells && configured.SelectAllPicturesAfterExport,
     "Export settings did not reach the export options");
 Capture("settings-excel.png");
-// Narrow layout check: two columns must still fit at the minimum window width, and any
-// overflow has to stay reachable through the pane's own scroll range.
+// The icon rail appears before the settings columns stack.
 window.Width = 1000; window.Height = 680; Dispatcher.UIThread.RunJobs();
 var homeLabel = Control<Button>("HomeButton").GetVisualDescendants().OfType<TextBlock>().Single();
 Check(!homeLabel.IsVisible && Control<Button>("HomeButton").IsVisible, "Compact navigation lost its icon or retained its label");
 var excelScroll = settings.FindControl<ScrollViewer>("ExcelScroll")!;
 Check(excelScroll.Extent.Height > excelScroll.Viewport.Height && excelScroll.Viewport.Height > 0, "Narrow settings page clipped without a scroll range");
 Capture("settings-excel-narrow.png");
+window.Workspace.Text.CurrentCulture = "en-US";
+window.Width = 640; window.Height = 480; Dispatcher.UIThread.RunJobs();
+Capture("settings-minimum.png");
+Check(gridlines.TranslatePoint(default, excelScroll)!.Value.Y > horizontalUnit.TranslatePoint(default, excelScroll)!.Value.Y + 150 &&
+      excelScroll.Extent.Width <= excelScroll.Viewport.Width + 1, "Settings did not stack inside the narrow scroll area");
+window.Workspace.Text.CurrentCulture = "zh-CN";
 window.Width = 1280; window.Height = 850; Dispatcher.UIThread.RunJobs();
 Check(homeLabel.IsVisible, "Expanded navigation did not restore labels");
 tabs.SelectedIndex = 2; Dispatcher.UIThread.RunJobs();
@@ -297,6 +306,32 @@ var target = new RecordingTarget();
 new ImageExporter().Export(window.Workspace.ExportSelection(), window.Workspace.Settings.CreateOptions(window.Workspace.Text), target, null, default);
 Check(!target.Paths.Contains(first.Image.Path) && target.Paths.Count == paths.Length - 1, "Unchecked image reached exporter");
 Capture("desktop-gallery-light.png");
+foreach (var (width, height, columns, culture) in new[]
+         {
+             (640, 480, 2, "zh-CN"), (640, 480, 2, "en-US"), (760, 560, 2, "ja-JP"),
+             (900, 750, 3, "ko-KR"), (1600, 900, 4, "en-US")
+         })
+{
+    window.Workspace.Text.CurrentCulture = culture;
+    window.Width = width; window.Height = height; Dispatcher.UIThread.RunJobs();
+    Capture($"desktop-gallery-{width}-{culture}.png");
+    Check(window.ClientSize.Width == width && window.ClientSize.Height == height, "Window did not reach the requested size");
+    foreach (var name in new[] { "ImportButton", "ExportButton", "RemoveAllButton", "RemoveExportedButton" })
+    {
+        var button = Control<Button>(name);
+        var p = button.TranslatePoint(default, window)!.Value;
+        Check(button.IsEffectivelyVisible && p.X >= 0 && p.X + button.Bounds.Width <= width &&
+              p.Y + button.Bounds.Height <= height, $"{name} out of view at {width} in {culture}");
+    }
+    var tiles = gallery.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("card")).ToArray();
+    var firstRow = tiles.Where(t => t.TranslatePoint(default, gallery)!.Value.Y < 2).ToArray();
+    Check(firstRow.Length == columns, $"Unexpected gallery column count at {width}: {firstRow.Length}");
+    Check(firstRow.All(t => t.Bounds.Width >= 240 && t.TranslatePoint(default, gallery)!.Value.X + t.Bounds.Width <= gallery.Bounds.Width),
+        $"Gallery cards clipped at {width}");
+}
+window.Workspace.Text.CurrentCulture = "zh-CN";
+window.Width = 1280; window.Height = 850; Dispatcher.UIThread.RunJobs();
+Check(!first.IncludeInExport && window.Workspace.Images[0] == first, "Resizing changed the export selection");
 var exportButton = Control<Button>("ExportButton");
 var hoverPoint = exportButton.TranslatePoint(new Point(exportButton.Bounds.Width / 2, exportButton.Bounds.Height / 2), window) ?? new Point(0, 0);
 window.MouseMove(hoverPoint, RawInputModifiers.None); Dispatcher.UIThread.RunJobs();
@@ -317,6 +352,10 @@ var preview = gallery.GetVisualDescendants().OfType<Button>().First(b => b.DataC
 Click(preview); PumpUntil(() => !window.Workspace.PreviewLoading);
 Check(window.Workspace.PreviewOpen && Control<Image>("LargePreview").Source is not null, "Preview did not open");
 Check(!window.Workspace.HasPrevious && window.Workspace.HasNext, "Preview boundaries incorrect");
+window.Width = 640; window.Height = 480; Dispatcher.UIThread.RunJobs();
+Capture("desktop-preview-minimum.png");
+Check(Control<Grid>("PreviewCanvas").Bounds.Height > 240, "Preview image lost its viewport in a short window");
+window.Width = 1280; window.Height = 850; Dispatcher.UIThread.RunJobs();
 Control<Slider>("PreviewZoomSlider").Value = 1.5; Dispatcher.UIThread.RunJobs();
 Check(Math.Abs(window.Workspace.PreviewZoom - 1.5) < .01, "Zoom binding failed"); Capture("desktop-preview-dark.png");
 Click(Control<Button>("NextPreviewButton")); PumpUntil(() => !window.Workspace.PreviewLoading);

@@ -37,203 +37,213 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <Grid RowDefinitions="Auto,*" Margin="24,20,24,16">
+  <Grid RowDefinitions="Auto,*" Classes="pageBody">
     <StackPanel Spacing="7" Margin="0,0,0,14">
-      <TextBlock Classes="heading" Text="{Binding Text[ExcelToolTab]}" />
-      <TextBlock Classes="muted" Text="{Binding Text[ExcelToolHint]}" TextWrapping="Wrap" MaxWidth="780" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="heading" Text="{Binding Text[ExcelToolTab]}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <StackPanel Grid.Column="1" Classes="paneLinks" Orientation="Horizontal" Spacing="4">
+          <Button x:Name="GoToInputs" Classes="quiet" Command="{Binding #ToolScroll.ScrollToHome}"
+                  Content="{Binding Text[WorkbookSection], StringFormat='↑ {0}'}" />
+          <Button x:Name="GoToResults" Classes="quiet" Command="{Binding #ToolScroll.ScrollToEnd}"
+                  Content="{Binding Text[StylesLabel], StringFormat='↓ {0}'}" IsEnabled="{Binding ExcelTool.HasSummary}" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Classes="muted pageHint" Text="{Binding Text[ExcelToolHint]}" TextWrapping="Wrap" HorizontalAlignment="Left" MaxWidth="780" />
     </StackPanel>
 
-    <Grid Grid.Row="1" ColumnDefinitions="388,*" ColumnSpacing="18">
-      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
-        <StackPanel Spacing="12" Margin="0,0,4,8">
-          <Border Classes="panel" Padding="16" IsEnabled="{Binding IsIdle}">
-            <StackPanel Spacing="10">
-              <TextBlock Classes="section" Text="{Binding Text[WorkbookSection]}" Margin="0" />
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <TextBox x:Name="WorkbookPathInput" Text="{Binding ExcelTool.FilePath, Mode=TwoWay}" PlaceholderText="{Binding Text[WorkbookPathHint]}" />
-                <Button x:Name="BrowseWorkbookButton" Grid.Column="1" Content="{Binding Text[Browse]}" Click="BrowseWorkbookClicked" />
-              </Grid>
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="AnalyzeButton" Classes="primary" Content="{Binding Text[Analyze]}" Click="AnalyzeClicked" IsEnabled="{Binding ExcelTool.CanAnalyze}" />
-                <Button x:Name="OptimizeButton" Content="{Binding Text[OptimizeSaveAs]}" Click="OptimizeClicked" IsEnabled="{Binding ExcelTool.CanOptimize}" />
-              </StackPanel>
-              <CheckBox x:Name="ExcelToolSuffixOption" Content="{Binding Text[AppendOptimizationSuffix]}" IsChecked="{Binding Settings.AppendOptimizationSuffix, Mode=TwoWay}" ToolTip.Tip="{Binding Text[OptimizationNamingHint]}" />
-              <CheckBox x:Name="CollectUnusedStylesOption" Content="{Binding Text[CollectUnusedStyles]}"
-                        IsChecked="{Binding ExcelTool.CollectUnusedStyles, Mode=TwoWay}"
-                        ToolTip.Tip="{Binding Text[CollectUnusedStylesHint]}" />
-              <CheckBox x:Name="RemoveCopiedNamedStylesOption"
-                        IsChecked="{Binding ExcelTool.RemoveCopiedNamedStyles, Mode=TwoWay}"
-                        ToolTip.Tip="{Binding Text[RemoveCopiedNamedStylesHint]}">
-                <TextBlock Text="{Binding Text[RemoveCopiedNamedStyles]}" TextWrapping="Wrap" />
-              </CheckBox>
-              <TextBlock x:Name="NamedStyleCleanupWarning" Classes="muted" FontSize="11"
-                         Text="{Binding Text[RemoveCopiedNamedStylesHint]}" TextWrapping="Wrap"
-                         IsVisible="{Binding ExcelTool.RemoveCopiedNamedStyles}" />
-              <CheckBox x:Name="DestructiveStyleCleanupOption"
-                        IsChecked="{Binding ExcelTool.DestructiveStyleCleanup, Mode=TwoWay}"
-                        ToolTip.Tip="{Binding Text[DestructiveStyleCleanupHint]}">
-                <TextBlock Text="{Binding Text[DestructiveStyleCleanup]}" TextWrapping="Wrap" />
-              </CheckBox>
-              <TextBlock x:Name="DestructiveStyleCleanupWarning" FontSize="11"
-                         Text="{Binding Text[DestructiveStyleCleanupHint]}" TextWrapping="Wrap"
-                         IsVisible="{Binding ExcelTool.DestructiveStyleCleanup}" />
-              <TextBlock Classes="muted" Text="{Binding Text[AnalyzeHint]}" TextWrapping="Wrap" />
-            </StackPanel>
-          </Border>
-
-          <Border Classes="panel" Padding="16" IsVisible="{Binding ExcelTool.HasResult}">
-            <StackPanel Spacing="9">
-              <TextBlock Classes="section" Text="{Binding Text[ResultSection]}" Margin="0" />
-              <StackPanel Spacing="1">
-                <TextBlock Classes="muted" FontSize="10" Text="{Binding Text[OutputFile]}" />
-                <TextBlock Text="{Binding ExcelTool.Result.OutputName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                           ToolTip.Tip="{Binding ExcelTool.Result.OutputPath}" />
-              </StackPanel>
-              <ItemsControl ItemsSource="{Binding ExcelTool.Result.Metrics}" ItemTemplate="{StaticResource MetricTemplate}">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-              </ItemsControl>
-              <TextBlock Text="{Binding ExcelTool.Result.VerificationText}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AccentInkBrush}" />
-              <ItemsControl ItemsSource="{Binding ExcelTool.Result.Checks}" ItemTemplate="{StaticResource CheckTemplate}" />
-              <Button Classes="quiet" Content="{Binding Text[OpenOutputFolder]}" Click="OpenOutputFolderClicked"
-                      HorizontalAlignment="Left" Padding="8,5" Margin="0,2,0,0" />
-            </StackPanel>
-          </Border>
-
-          <Border Classes="panel" Padding="16" IsVisible="{Binding ExcelTool.HasSummary}">
-            <StackPanel Spacing="8">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <StackPanel Spacing="2">
-                  <TextBlock Text="{Binding ExcelTool.Summary.FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ExcelTool.Summary.Path}" />
-                  <TextBlock Classes="muted" FontSize="10" Text="{Binding ExcelTool.Summary.Path}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ExcelTool.Summary.Path}" />
-                </StackPanel>
-                <Border Grid.Column="1" Background="{DynamicResource AccentSoftBrush}" CornerRadius="4" Padding="8,3" VerticalAlignment="Top"
-                        IsVisible="{Binding ExcelTool.Summary.HasMacro}">
-                  <TextBlock Text="{Binding ExcelTool.Summary.MacroText}" FontSize="10" Foreground="{DynamicResource AccentInkBrush}" />
-                </Border>
-              </Grid>
-
-              <ItemsControl ItemsSource="{Binding ExcelTool.Summary.Metrics}" ItemTemplate="{StaticResource MetricTemplate}">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-              </ItemsControl>
-
-              <TextBlock Classes="section" Text="{Binding Text[BeforeAfterSection]}" Margin="0,2,0,0" />
-              <Grid ColumnDefinitions="*,96,96" ColumnSpacing="10">
-                <TextBlock Grid.Column="1" Classes="muted" FontSize="10" Text="{Binding Text[BeforeColumn]}" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="2" Classes="muted" FontSize="10" Text="{Binding ExcelTool.Summary.AfterLabel}" HorizontalAlignment="Right" />
-              </Grid>
-              <ItemsControl ItemsSource="{Binding ExcelTool.Summary.Comparison}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="models:ExcelComparisonRow">
-                    <Grid ColumnDefinitions="*,96,96" ColumnSpacing="10" Margin="0,2">
-                      <TextBlock Text="{Binding Label}" FontSize="12" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="1" Text="{Binding Before}" FontSize="12" FontFamily="Cascadia Code, Consolas" HorizontalAlignment="Right" />
-                      <TextBlock Grid.Column="2" Text="{Binding After}" FontSize="12" FontFamily="Cascadia Code, Consolas"
-                                 Foreground="{DynamicResource AccentInkBrush}" HorizontalAlignment="Right" />
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-
-              <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="10,7">
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{Binding ExcelTool.Summary.ReductionLabel}" FontSize="11" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="{Binding ExcelTool.Summary.ReductionText}" FontWeight="SemiBold" FontSize="13"
-                             Foreground="{DynamicResource AccentInkBrush}" VerticalAlignment="Center" />
+    <ScrollViewer Grid.Row="1" x:Name="ToolScroll" Classes="toolScroll" HorizontalScrollBarVisibility="Disabled">
+      <Grid RowDefinitions="*,Auto" ColumnDefinitions="388,*" ColumnSpacing="18">
+        <ScrollViewer Classes="firstPane" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+          <StackPanel Spacing="12" Margin="0,0,4,8">
+            <Border Classes="panel" Padding="16" IsEnabled="{Binding IsIdle}">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="{Binding Text[WorkbookSection]}" Margin="0" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBox x:Name="WorkbookPathInput" Text="{Binding ExcelTool.FilePath, Mode=TwoWay}" PlaceholderText="{Binding Text[WorkbookPathHint]}" />
+                  <Button x:Name="BrowseWorkbookButton" Grid.Column="1" Content="{Binding Text[Browse]}" Click="BrowseWorkbookClicked" />
                 </Grid>
-              </Border>
-              <Expander x:Name="PrivateDiagnosticsExpander" Header="{Binding Text[PrivateDiagnosticsTitle]}">
-                <StackPanel Spacing="8">
-                  <TextBlock Text="{Binding Text[PrivateDiagnosticsHint]}" TextWrapping="Wrap" />
-                  <TextBox Text="{Binding ExcelTool.PrivateDiagnosticJson, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button x:Name="AnalyzeButton" Classes="primary" Content="{Binding Text[Analyze]}" Click="AnalyzeClicked" IsEnabled="{Binding ExcelTool.CanAnalyze}" />
+                  <Button x:Name="OptimizeButton" Content="{Binding Text[OptimizeSaveAs]}" Click="OptimizeClicked" IsEnabled="{Binding ExcelTool.CanOptimize}" />
                 </StackPanel>
-              </Expander>
-              <Expander x:Name="StyleDiagnosticsExpander" Header="{Binding Text[SectionDiagnostics]}" HorizontalAlignment="Stretch">
-                <StackPanel Spacing="8">
-                  <TextBlock Text="{Binding Text[SectionDiagnosticHint]}" Classes="muted" FontSize="10" TextWrapping="Wrap" />
-                  <ItemsControl x:Name="StyleDiagnosticsList" ItemsSource="{Binding ExcelTool.Summary.Diagnostics}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="models:ExcelMetric">
-                        <StackPanel Spacing="3" Margin="0,5">
-                          <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" />
-                          <TextBlock Text="{Binding Value}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
-                        </StackPanel>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </StackPanel>
-              </Expander>
-              <TextBlock Classes="muted" FontSize="10" Text="{Binding Text[ProjectionHint]}" TextWrapping="Wrap"
-                         IsVisible="{Binding !ExcelTool.HasResult}" />
-            </StackPanel>
-          </Border>
-        </StackPanel>
-      </ScrollViewer>
-
-      <Border Grid.Column="1" Classes="panel" ClipToBounds="True">
-        <Grid>
-          <StackPanel IsVisible="{Binding !ExcelTool.HasSummary}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" Margin="30">
-            <Border Background="{DynamicResource AccentSoftBrush}" Width="64" Height="64" CornerRadius="16" HorizontalAlignment="Center">
-              <Path Data="M 2,3 H 14 V 13 H 2 Z M 2,6.5 H 14 M 2,9.5 H 14 M 6,3 V 13 M 10,3 V 13"
-                    Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8" Width="34" Height="34"
-                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <CheckBox x:Name="ExcelToolSuffixOption" Content="{Binding Text[AppendOptimizationSuffix]}" IsChecked="{Binding Settings.AppendOptimizationSuffix, Mode=TwoWay}" ToolTip.Tip="{Binding Text[OptimizationNamingHint]}" />
+                <CheckBox x:Name="CollectUnusedStylesOption" Content="{Binding Text[CollectUnusedStyles]}"
+                          IsChecked="{Binding ExcelTool.CollectUnusedStyles, Mode=TwoWay}"
+                          ToolTip.Tip="{Binding Text[CollectUnusedStylesHint]}" />
+                <CheckBox x:Name="RemoveCopiedNamedStylesOption"
+                          IsChecked="{Binding ExcelTool.RemoveCopiedNamedStyles, Mode=TwoWay}"
+                          ToolTip.Tip="{Binding Text[RemoveCopiedNamedStylesHint]}">
+                  <TextBlock Text="{Binding Text[RemoveCopiedNamedStyles]}" TextWrapping="Wrap" />
+                </CheckBox>
+                <TextBlock x:Name="NamedStyleCleanupWarning" Classes="muted" FontSize="11"
+                           Text="{Binding Text[RemoveCopiedNamedStylesHint]}" TextWrapping="Wrap"
+                           IsVisible="{Binding ExcelTool.RemoveCopiedNamedStyles}" />
+                <CheckBox x:Name="DestructiveStyleCleanupOption"
+                          IsChecked="{Binding ExcelTool.DestructiveStyleCleanup, Mode=TwoWay}"
+                          ToolTip.Tip="{Binding Text[DestructiveStyleCleanupHint]}">
+                  <TextBlock Text="{Binding Text[DestructiveStyleCleanup]}" TextWrapping="Wrap" />
+                </CheckBox>
+                <TextBlock x:Name="DestructiveStyleCleanupWarning" FontSize="11"
+                           Text="{Binding Text[DestructiveStyleCleanupHint]}" TextWrapping="Wrap"
+                           IsVisible="{Binding ExcelTool.DestructiveStyleCleanup}" />
+                <TextBlock Classes="muted" Text="{Binding Text[AnalyzeHint]}" TextWrapping="Wrap" />
+              </StackPanel>
             </Border>
-            <TextBlock Text="{Binding Text[ExcelToolEmptyTitle]}" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" />
-            <TextBlock Classes="muted" Text="{Binding Text[ExcelToolEmptyHint]}" TextWrapping="Wrap" MaxWidth="400" TextAlignment="Center" />
-          </StackPanel>
 
-          <Grid IsVisible="{Binding ExcelTool.HasSummary}" RowDefinitions="Auto,Auto,*">
-            <Border Padding="14,10" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
-              <ScrollViewer x:Name="SheetTabsScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="False">
-                <ItemsControl x:Name="SheetTabs" ItemsSource="{Binding ExcelTool.Sheets}">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <Border Classes="panel" Padding="16" IsVisible="{Binding ExcelTool.HasResult}">
+              <StackPanel Spacing="9">
+                <TextBlock Classes="section" Text="{Binding Text[ResultSection]}" Margin="0" />
+                <StackPanel Spacing="1">
+                  <TextBlock Classes="muted" FontSize="10" Text="{Binding Text[OutputFile]}" />
+                  <TextBlock Text="{Binding ExcelTool.Result.OutputName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                             ToolTip.Tip="{Binding ExcelTool.Result.OutputPath}" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding ExcelTool.Result.Metrics}" ItemTemplate="{StaticResource MetricTemplate}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <TextBlock Text="{Binding ExcelTool.Result.VerificationText}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AccentInkBrush}" />
+                <ItemsControl ItemsSource="{Binding ExcelTool.Result.Checks}" ItemTemplate="{StaticResource CheckTemplate}" />
+                <Button Classes="quiet" Content="{Binding Text[OpenOutputFolder]}" Click="OpenOutputFolderClicked"
+                        HorizontalAlignment="Left" Padding="8,5" Margin="0,2,0,0" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="panel" Padding="16" IsVisible="{Binding ExcelTool.HasSummary}">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding ExcelTool.Summary.FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ExcelTool.Summary.Path}" />
+                    <TextBlock Classes="muted" FontSize="10" Text="{Binding ExcelTool.Summary.Path}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ExcelTool.Summary.Path}" />
+                  </StackPanel>
+                  <Border Grid.Column="1" Background="{DynamicResource AccentSoftBrush}" CornerRadius="4" Padding="8,3" VerticalAlignment="Top"
+                          IsVisible="{Binding ExcelTool.Summary.HasMacro}">
+                    <TextBlock Text="{Binding ExcelTool.Summary.MacroText}" FontSize="10" Foreground="{DynamicResource AccentInkBrush}" />
+                  </Border>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding ExcelTool.Summary.Metrics}" ItemTemplate="{StaticResource MetricTemplate}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <TextBlock Classes="section" Text="{Binding Text[BeforeAfterSection]}" Margin="0,2,0,0" />
+                <Grid ColumnDefinitions="*,96,96" ColumnSpacing="10">
+                  <TextBlock Grid.Column="1" Classes="muted" FontSize="10" Text="{Binding Text[BeforeColumn]}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="2" Classes="muted" FontSize="10" Text="{Binding ExcelTool.Summary.AfterLabel}" HorizontalAlignment="Right" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding ExcelTool.Summary.Comparison}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="models:ExcelSheetSummary">
-                      <Button Classes="tab" Classes.active="{Binding IsSelected}" Click="SheetClicked" Margin="0,0,4,0">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                          <Border Background="{DynamicResource WellBrush}" CornerRadius="3" Padding="5,1" IsVisible="{Binding Hidden}">
-                            <TextBlock Text="{Binding HiddenText}" FontSize="9" Foreground="{DynamicResource MutedBrush}" />
-                          </Border>
-                        </StackPanel>
-                      </Button>
+                    <DataTemplate x:DataType="models:ExcelComparisonRow">
+                      <Grid ColumnDefinitions="*,96,96" ColumnSpacing="10" Margin="0,2">
+                        <TextBlock Text="{Binding Label}" FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding Before}" FontSize="12" FontFamily="Cascadia Code, Consolas" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="2" Text="{Binding After}" FontSize="12" FontFamily="Cascadia Code, Consolas"
+                                   Foreground="{DynamicResource AccentInkBrush}" HorizontalAlignment="Right" />
+                      </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-              </ScrollViewer>
+
+                <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="10,7">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding ExcelTool.Summary.ReductionLabel}" FontSize="11" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding ExcelTool.Summary.ReductionText}" FontWeight="SemiBold" FontSize="13"
+                               Foreground="{DynamicResource AccentInkBrush}" VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+                <Expander x:Name="PrivateDiagnosticsExpander" Header="{Binding Text[PrivateDiagnosticsTitle]}">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Text[PrivateDiagnosticsHint]}" TextWrapping="Wrap" />
+                    <TextBox Text="{Binding ExcelTool.PrivateDiagnosticJson, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Expander>
+                <Expander x:Name="StyleDiagnosticsExpander" Header="{Binding Text[SectionDiagnostics]}" HorizontalAlignment="Stretch">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Text[SectionDiagnosticHint]}" Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                    <ItemsControl x:Name="StyleDiagnosticsList" ItemsSource="{Binding ExcelTool.Summary.Diagnostics}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:ExcelMetric">
+                          <StackPanel Spacing="3" Margin="0,5">
+                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" />
+                            <TextBlock Text="{Binding Value}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Expander>
+                <TextBlock Classes="muted" FontSize="10" Text="{Binding Text[ProjectionHint]}" TextWrapping="Wrap"
+                           IsVisible="{Binding !ExcelTool.HasResult}" />
+              </StackPanel>
             </Border>
+          </StackPanel>
+        </ScrollViewer>
 
-            <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="18" Margin="20,14,20,10" IsVisible="{Binding ExcelTool.HasSelectedSheet}">
-              <StackPanel Spacing="2">
-                <TextBlock Text="{Binding ExcelTool.SelectedSheet.Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock Classes="muted" Text="{Binding Text[WorksheetStyles]}" FontSize="11" />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Spacing="1">
-                <TextBlock Classes="muted" FontSize="10" Text="{Binding Text[UsedRange]}" />
-                <TextBlock Text="{Binding ExcelTool.SelectedSheet.UsedRangeText}" FontSize="12" FontFamily="Cascadia Code, Consolas" HorizontalAlignment="Right" />
-              </StackPanel>
-              <StackPanel Grid.Column="2" Spacing="1">
-                <TextBlock Classes="muted" FontSize="10" Text="{Binding Text[CellsLabel]}" HorizontalAlignment="Right" />
-                <TextBlock Text="{Binding ExcelTool.SelectedSheet.CellCountText}" FontSize="12" HorizontalAlignment="Right" />
-              </StackPanel>
-              <StackPanel Grid.Column="3" Spacing="1">
-                <TextBlock Classes="muted" FontSize="10" Text="{Binding Text[StylesLabel]}" HorizontalAlignment="Right" />
-                <TextBlock Text="{Binding ExcelTool.SelectedSheet.StyleCountText}" FontSize="12" HorizontalAlignment="Right" />
-              </StackPanel>
+        <Border Classes="panel secondPane toolResults" ClipToBounds="True">
+          <Grid>
+            <StackPanel IsVisible="{Binding !ExcelTool.HasSummary}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" Margin="30">
+              <Border Background="{DynamicResource AccentSoftBrush}" Width="64" Height="64" CornerRadius="16" HorizontalAlignment="Center">
+                <Path Data="M 2,3 H 14 V 13 H 2 Z M 2,6.5 H 14 M 2,9.5 H 14 M 6,3 V 13 M 10,3 V 13"
+                      Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8" Width="34" Height="34"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Text="{Binding Text[ExcelToolEmptyTitle]}" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+              <TextBlock Classes="muted" Text="{Binding Text[ExcelToolEmptyHint]}" TextWrapping="Wrap" MaxWidth="400" TextAlignment="Center" />
+            </StackPanel>
+
+            <Grid IsVisible="{Binding ExcelTool.HasSummary}" RowDefinitions="Auto,Auto,*">
+              <Border Padding="14,10" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
+                <ScrollViewer x:Name="SheetTabsScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="False">
+                  <ItemsControl x:Name="SheetTabs" ItemsSource="{Binding ExcelTool.Sheets}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="models:ExcelSheetSummary">
+                        <Button Classes="tab" Classes.active="{Binding IsSelected}" Click="SheetClicked" Margin="0,0,4,0">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                            <Border Background="{DynamicResource WellBrush}" CornerRadius="3" Padding="5,1" IsVisible="{Binding Hidden}">
+                              <TextBlock Text="{Binding HiddenText}" FontSize="9" Foreground="{DynamicResource MutedBrush}" />
+                            </Border>
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Border>
+
+              <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="18" Margin="20,14,20,10" IsVisible="{Binding ExcelTool.HasSelectedSheet}">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding ExcelTool.SelectedSheet.Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" Text="{Binding Text[WorksheetStyles]}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="1">
+                  <TextBlock Classes="muted" FontSize="10" Text="{Binding Text[UsedRange]}" />
+                  <TextBlock Text="{Binding ExcelTool.SelectedSheet.UsedRangeText}" FontSize="12" FontFamily="Cascadia Code, Consolas" HorizontalAlignment="Right" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="1">
+                  <TextBlock Classes="muted" FontSize="10" Text="{Binding Text[CellsLabel]}" HorizontalAlignment="Right" />
+                  <TextBlock Text="{Binding ExcelTool.SelectedSheet.CellCountText}" FontSize="12" HorizontalAlignment="Right" />
+                </StackPanel>
+                <StackPanel Grid.Column="3" Spacing="1">
+                  <TextBlock Classes="muted" FontSize="10" Text="{Binding Text[StylesLabel]}" HorizontalAlignment="Right" />
+                  <TextBlock Text="{Binding ExcelTool.SelectedSheet.StyleCountText}" FontSize="12" HorizontalAlignment="Right" />
+                </StackPanel>
+              </Grid>
+
+              <ScrollViewer x:Name="SheetStylesScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False" Padding="20,0,20,20">
+                <StackPanel Spacing="8">
+                  <ItemsControl ItemsSource="{Binding ExcelTool.SelectedSheet.Styles}" ItemTemplate="{StaticResource SwatchTemplate}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                  <TextBlock Classes="muted" Text="{Binding ExcelTool.SelectedSheet.MoreText}" IsVisible="{Binding ExcelTool.SelectedSheet.HasMore}" />
+                  <TextBlock Classes="muted" Text="{Binding ExcelTool.SelectedSheet.EmptyText}"
+                             IsVisible="{Binding !ExcelTool.SelectedSheet.HasStyles}" Margin="0,14" />
+                </StackPanel>
+              </ScrollViewer>
             </Grid>
-
-            <ScrollViewer x:Name="SheetStylesScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False" Padding="20,0,20,20">
-              <StackPanel Spacing="8">
-                <ItemsControl ItemsSource="{Binding ExcelTool.SelectedSheet.Styles}" ItemTemplate="{StaticResource SwatchTemplate}">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                </ItemsControl>
-                <TextBlock Classes="muted" Text="{Binding ExcelTool.SelectedSheet.MoreText}" IsVisible="{Binding ExcelTool.SelectedSheet.HasMore}" />
-                <TextBlock Classes="muted" Text="{Binding ExcelTool.SelectedSheet.EmptyText}"
-                           IsVisible="{Binding !ExcelTool.SelectedSheet.HasStyles}" Margin="0,14" />
-              </StackPanel>
-            </ScrollViewer>
           </Grid>
-        </Grid>
-      </Border>
-    </Grid>
+        </Border>
+      </Grid>
+    </ScrollViewer>
   </Grid>
 </UserControl>

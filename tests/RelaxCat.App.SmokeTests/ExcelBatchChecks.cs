@@ -101,6 +101,7 @@ internal static class ExcelBatchChecks
         Check(page.FindControl<Button>("BatchRunButton")!.IsEffectivelyVisible,
             "Batch actions disappeared at the minimum window size");
         capture("excel-batch-narrow-light.png");
+        ResponsiveChecks.CheckTool(window, page.FindControl<ScrollViewer>("ToolScroll")!, capture, "excel-batch");
         window.Width = 1280; window.Height = 850; Dispatcher.UIThread.RunJobs();
 
         window.Workspace.LanguageIndex = 1;

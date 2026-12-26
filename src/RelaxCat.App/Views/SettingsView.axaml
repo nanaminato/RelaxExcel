@@ -2,109 +2,161 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="using:RelaxCat.App.Models"
              x:Class="RelaxCat.App.Views.SettingsView" x:DataType="models:WorkspaceModel" x:CompileBindings="True">
-  <Grid RowDefinitions="Auto,*,Auto" Margin="24,20,24,16">
-    <StackPanel Spacing="8" Margin="0,0,0,4">
-      <TextBlock Classes="heading" Text="{Binding Text[Settings]}" />
-      <TextBlock Classes="muted" Text="{Binding Text[SettingsHint]}" TextWrapping="Wrap" />
+  <UserControl.Resources>
+    <StreamGeometry x:Key="IconRules">M5,3 L1,8 L5,13 M11,3 L15,8 L11,13 M9.5,1 L6.5,15</StreamGeometry>
+    <StreamGeometry x:Key="IconLanguage">M8,1 A7,7 0 1,0 8,15 A7,7 0 1,0 8,1 M1,8 H15 M8,1 C3,4 3,12 8,15 C13,12 13,4 8,1</StreamGeometry>
+    <StreamGeometry x:Key="IconFolder">M1,3 H6 L8,5 H15 V13 H1 Z M1,7 H15</StreamGeometry>
+    <StreamGeometry x:Key="IconOrigin">M2,14 V2 H14 M6,6 H14 V14 H6 Z</StreamGeometry>
+  </UserControl.Resources>
+
+  <!-- Cap the grid column, not its children: the whole form stays at the navigation edge. -->
+  <Grid RowDefinitions="Auto,*" Classes="pageBody">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MaxWidth="920" />
+    </Grid.ColumnDefinitions>
+    <StackPanel Spacing="6" Margin="0,0,0,6">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <TextBlock x:Name="SettingsHeading" Classes="heading" Text="{Binding Text[Settings]}" />
+        <Border Width="1" Height="16" Background="{DynamicResource LineBrush}" />
+        <TextBlock x:Name="SaveHint" Classes="muted" Text="{Binding Text[SessionHint]}" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock Classes="muted pageHint" Text="{Binding Text[SettingsHint]}" TextWrapping="Wrap" />
     </StackPanel>
 
-    <!-- Pages use two balanced columns and centre themselves on wide screens instead of
-         leaving a fixed 680px block stuck to the left edge. -->
     <TabControl Grid.Row="1" FontSize="13" TabStripPlacement="Top" Classes="settings">
       <TabItem FontSize="13" Header="{Binding Text[SizingTab]}">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
-          <Grid MaxWidth="1040" HorizontalAlignment="Stretch" ColumnDefinitions="*,*" ColumnSpacing="40" Margin="26,12,16,24" IsEnabled="{Binding IsIdle}">
-            <StackPanel Spacing="14">
-              <TextBlock Classes="muted" Text="{Binding Text[SizeHint]}" TextWrapping="Wrap" />
-              <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="14">
-                <StackPanel Spacing="5">
-                  <TextBlock Classes="field" Text="{Binding Text[DesignWidth]}" />
-                  <TextBox Text="{Binding Settings.DesignWidth, Mode=TwoWay}" />
+          <StackPanel Spacing="12" IsEnabled="{Binding IsIdle}">
+            <Border Classes="panel settingsGroup">
+              <StackPanel Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Path Classes="glyph" Data="{StaticResource IconPicture}" />
+                  <TextBlock Classes="groupTitle" Text="{Binding Text[ImageSizing]}" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="5">
-                  <TextBlock Classes="field" Text="{Binding Text[DesignHeight]}" />
-                  <TextBox Text="{Binding Settings.DesignHeight, Mode=TwoWay}" />
+                <TextBlock Classes="muted" Text="{Binding Text[SizeHint]}" TextWrapping="Wrap" />
+                <UniformGrid x:Name="SizeFields" Classes="sizeFields" ColumnSpacing="16" RowSpacing="12">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="field" Text="{Binding Text[DesignWidth]}" />
+                    <TextBox AutomationProperties.Name="{Binding Text[DesignWidth]}" Text="{Binding Settings.DesignWidth, Mode=TwoWay}" />
+                  </StackPanel>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="field" Text="{Binding Text[DesignHeight]}" />
+                    <TextBox AutomationProperties.Name="{Binding Text[DesignHeight]}" Text="{Binding Settings.DesignHeight, Mode=TwoWay}" />
+                  </StackPanel>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="field" Text="{Binding Text[DesignScale]}" />
+                    <TextBox AutomationProperties.Name="{Binding Text[DesignScale]}" Text="{Binding Settings.DesignScale, Mode=TwoWay}" />
+                  </StackPanel>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="field" Text="{Binding Text[MaxEnlargement]}" />
+                    <TextBox AutomationProperties.Name="{Binding Text[MaxEnlargement]}" Text="{Binding Settings.MaximumEnlargement, Mode=TwoWay}" />
+                  </StackPanel>
+                </UniformGrid>
+              </StackPanel>
+            </Border>
+            <Border Classes="panel settingsGroup">
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Path Classes="glyph" Data="{StaticResource IconRules}" />
+                  <TextBlock Classes="groupTitle" Text="{Binding Text[Rules]}" />
                 </StackPanel>
-                <StackPanel Grid.Row="1" Spacing="5">
-                  <TextBlock Classes="field" Text="{Binding Text[DesignScale]}" />
-                  <TextBox Text="{Binding Settings.DesignScale, Mode=TwoWay}" />
-                </StackPanel>
-                <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
-                  <TextBlock Classes="field" Text="{Binding Text[MaxEnlargement]}" />
-                  <TextBox Text="{Binding Settings.MaximumEnlargement, Mode=TwoWay}" />
-                </StackPanel>
-              </Grid>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Spacing="8">
-              <TextBlock Classes="section" Text="{Binding Text[Rules]}" Margin="0" />
-              <TextBlock Classes="muted" Text="{Binding Text[RulesHint]}" TextWrapping="Wrap" />
-              <TextBox x:Name="RulesEditor" Text="{Binding Settings.Rules, Mode=TwoWay}" PlaceholderText="{Binding Text[RulesPlaceholder]}"
-                       AcceptsReturn="True" TextWrapping="Wrap" MinHeight="300" FontFamily="Cascadia Code, Consolas" />
-            </StackPanel>
-          </Grid>
+                <TextBlock Classes="muted" Text="{Binding Text[RulesHint]}" TextWrapping="Wrap" />
+                <TextBox x:Name="RulesEditor" Text="{Binding Settings.Rules, Mode=TwoWay}" PlaceholderText="{Binding Text[RulesPlaceholder]}"
+                         AutomationProperties.Name="{Binding Text[Rules]}" AcceptsReturn="True" TextWrapping="Wrap"
+                         MinHeight="200" MaxHeight="400" FontFamily="Cascadia Code, Consolas" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
         </ScrollViewer>
       </TabItem>
 
       <TabItem FontSize="13" Header="{Binding Text[ExcelTab]}">
         <ScrollViewer x:Name="ExcelScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
-          <Grid MaxWidth="1040" HorizontalAlignment="Stretch" ColumnDefinitions="*,*" ColumnSpacing="40" Margin="26,12,16,24" IsEnabled="{Binding IsIdle}">
-            <StackPanel Spacing="14">
-              <TextBlock Classes="section" Text="{Binding Text[CellSection]}" Margin="0" />
-              <CheckBox Content="{Binding Text[Compact]}" IsChecked="{Binding Settings.Compact, Mode=TwoWay}" />
-              <StackPanel Spacing="5">
-                <TextBlock Classes="field" Text="{Binding Text[HorizontalGap]}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                  <TextBox Text="{Binding Settings.HorizontalGap, Mode=TwoWay}" />
-                  <ComboBox x:Name="HorizontalGapUnitSelector" Grid.Column="1" ItemsSource="{Binding GapUnitChoices}" SelectedIndex="{Binding Settings.HorizontalGapUnitIndex, Mode=TwoWay}" MinWidth="96">
-                    <ComboBox.ItemTemplate><DataTemplate x:DataType="models:LocalizedOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
-                  </ComboBox>
-                </Grid>
-              </StackPanel>
-              <StackPanel Spacing="5">
-                <TextBlock Classes="field" Text="{Binding Text[VerticalGap]}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                  <TextBox Text="{Binding Settings.VerticalGap, Mode=TwoWay}" />
-                  <ComboBox x:Name="VerticalGapUnitSelector" Grid.Column="1" ItemsSource="{Binding GapUnitChoices}" SelectedIndex="{Binding Settings.VerticalGapUnitIndex, Mode=TwoWay}" MinWidth="96">
-                    <ComboBox.ItemTemplate><DataTemplate x:DataType="models:LocalizedOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
-                  </ComboBox>
-                </Grid>
-              </StackPanel>
-              <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
-                <StackPanel Spacing="5">
-                  <TextBlock Classes="field" Text="{Binding Text[RowHeight]}" />
-                  <TextBox Text="{Binding Settings.RowHeight, Mode=TwoWay}" />
+          <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" ColumnSpacing="12" IsEnabled="{Binding IsIdle}">
+            <StackPanel Classes="firstPane" Spacing="12">
+              <Border Classes="panel settingsGroup">
+                <StackPanel Spacing="12">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Path Classes="glyph" Data="{StaticResource IconSheet}" />
+                    <TextBlock Classes="groupTitle" Text="{Binding Text[CellSection]}" />
+                  </StackPanel>
+                  <CheckBox Content="{Binding Text[Compact]}" IsChecked="{Binding Settings.Compact, Mode=TwoWay}" />
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="field" Text="{Binding Text[HorizontalGap]}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Text="{Binding Settings.HorizontalGap, Mode=TwoWay}" />
+                      <ComboBox x:Name="HorizontalGapUnitSelector" Grid.Column="1" ItemsSource="{Binding GapUnitChoices}" SelectedIndex="{Binding Settings.HorizontalGapUnitIndex, Mode=TwoWay}" MinWidth="96">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="models:LocalizedOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="field" Text="{Binding Text[VerticalGap]}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Text="{Binding Settings.VerticalGap, Mode=TwoWay}" />
+                      <ComboBox x:Name="VerticalGapUnitSelector" Grid.Column="1" ItemsSource="{Binding GapUnitChoices}" SelectedIndex="{Binding Settings.VerticalGapUnitIndex, Mode=TwoWay}" MinWidth="96">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="models:LocalizedOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </Grid>
+                  </StackPanel>
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="field" Text="{Binding Text[RowHeight]}" />
+                      <TextBox Text="{Binding Settings.RowHeight, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                      <TextBlock Classes="field" Text="{Binding Text[ColumnWidth]}" />
+                      <TextBox Text="{Binding Settings.ColumnWidth, Mode=TwoWay}" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Classes="muted" Text="{Binding Text[CellGapHint]}" TextWrapping="Wrap" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="5">
-                  <TextBlock Classes="field" Text="{Binding Text[ColumnWidth]}" />
-                  <TextBox Text="{Binding Settings.ColumnWidth, Mode=TwoWay}" />
+              </Border>
+              <Border Classes="panel settingsGroup">
+                <StackPanel Spacing="12">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Path Classes="glyph" Data="{StaticResource IconOrigin}" />
+                    <TextBlock Classes="groupTitle" Text="{Binding Text[StartCellSection]}" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="field" Text="{Binding Text[StartRow]}" />
+                      <TextBox x:Name="StartRowInput" Text="{Binding Settings.StartRow, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                      <TextBlock Classes="field" Text="{Binding Text[StartColumn]}" />
+                      <TextBox x:Name="StartColumnInput" Text="{Binding Settings.StartColumn, Mode=TwoWay}" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Classes="muted" Text="{Binding Text[StartCellHint]}" TextWrapping="Wrap" />
                 </StackPanel>
-              </Grid>
-              <TextBlock Classes="muted" Text="{Binding Text[CellGapHint]}" TextWrapping="Wrap" />
-              <TextBlock Classes="section" Text="{Binding Text[StartCellSection]}" />
-              <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
-                <StackPanel Spacing="5">
-                  <TextBlock Classes="field" Text="{Binding Text[StartRow]}" />
-                  <TextBox x:Name="StartRowInput" Text="{Binding Settings.StartRow, Mode=TwoWay}" />
-                </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="5">
-                  <TextBlock Classes="field" Text="{Binding Text[StartColumn]}" />
-                  <TextBox x:Name="StartColumnInput" Text="{Binding Settings.StartColumn, Mode=TwoWay}" />
-                </StackPanel>
-              </Grid>
-              <TextBlock Classes="muted" Text="{Binding Text[StartCellHint]}" TextWrapping="Wrap" />
+              </Border>
             </StackPanel>
-
-            <StackPanel Grid.Column="1" Spacing="14">
-              <TextBlock Classes="section" Text="{Binding Text[WorksheetSection]}" Margin="0" />
-              <CheckBox x:Name="ShowGridlinesOption" Content="{Binding Text[ShowGridlines]}" IsChecked="{Binding Settings.ShowGridlines, Mode=TwoWay}" />
-              <CheckBox x:Name="SelectAllPicturesOption" Content="{Binding Text[SelectAllPictures]}" IsChecked="{Binding Settings.SelectAllPicturesAfterExport, Mode=TwoWay}" />
-              <TextBlock Classes="muted" Text="{Binding Text[SelectPicturesHint]}" TextWrapping="Wrap" />
-              <TextBlock Classes="section" Text="{Binding Text[Template]}" />
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                <TextBox Text="{Binding Settings.TemplatePath, Mode=TwoWay}" />
-                <Button Grid.Column="1" Content="{Binding Text[Browse]}" Click="BrowseTemplateClicked" />
-              </Grid>
-              <TextBlock Classes="muted" Text="{Binding Text[TemplateHint]}" TextWrapping="Wrap" />
+            <StackPanel Classes="secondPane" Spacing="12">
+              <Border Classes="panel settingsGroup">
+                <StackPanel Spacing="12">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Path Classes="glyph" Data="{StaticResource IconSliders}" />
+                    <TextBlock Classes="groupTitle" Text="{Binding Text[WorksheetSection]}" />
+                  </StackPanel>
+                  <CheckBox x:Name="ShowGridlinesOption" Content="{Binding Text[ShowGridlines]}" IsChecked="{Binding Settings.ShowGridlines, Mode=TwoWay}" />
+                  <CheckBox x:Name="SelectAllPicturesOption" Content="{Binding Text[SelectAllPictures]}" IsChecked="{Binding Settings.SelectAllPicturesAfterExport, Mode=TwoWay}" />
+                  <TextBlock Classes="muted" Text="{Binding Text[SelectPicturesHint]}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <Border Classes="panel settingsGroup">
+                <StackPanel Spacing="12">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Path Classes="glyph" Data="{StaticResource IconFolder}" />
+                    <TextBlock Classes="groupTitle" Text="{Binding Text[Template]}" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBox Text="{Binding Settings.TemplatePath, Mode=TwoWay}" />
+                    <Button Grid.Column="1" Content="{Binding Text[Browse]}" Click="BrowseTemplateClicked" />
+                  </Grid>
+                  <TextBlock Classes="muted" Text="{Binding Text[TemplateHint]}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
             </StackPanel>
           </Grid>
         </ScrollViewer>
@@ -112,44 +164,60 @@
 
       <TabItem FontSize="13" Header="{Binding Text[AppearanceTab]}">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
-          <Grid MaxWidth="1040" HorizontalAlignment="Stretch" ColumnDefinitions="*,*" ColumnSpacing="40" Margin="26,12,16,24">
-            <StackPanel Spacing="14">
-              <TextBlock Classes="section" Text="{Binding Text[Appearance]}" Margin="0" />
-              <ComboBox x:Name="ThemeSelector" ItemsSource="{Binding ThemeChoices}" SelectedIndex="{Binding ThemeIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="models:LocalizedOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Spacing="14">
-              <TextBlock Classes="section" Text="{Binding Text[Language]}" Margin="0" />
-              <ComboBox x:Name="LanguageSelector" ItemsSource="{Binding Languages}" SelectedIndex="{Binding LanguageIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" />
-            </StackPanel>
-          </Grid>
+          <StackPanel Spacing="6">
+            <Border Classes="panel settingsGroup">
+              <Grid ColumnDefinitions="Auto,*,244" ColumnSpacing="14">
+                <Path Classes="glyph" Data="{StaticResource IconTheme}" />
+                <TextBlock Grid.Column="1" Classes="groupTitle" Text="{Binding Text[Appearance]}" />
+                <ComboBox Grid.Column="2" AutomationProperties.Name="{Binding Text[Appearance]}" x:Name="ThemeSelector" ItemsSource="{Binding ThemeChoices}" SelectedIndex="{Binding ThemeIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:LocalizedOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+            </Border>
+            <Border Classes="panel settingsGroup">
+              <Grid ColumnDefinitions="Auto,*,244" ColumnSpacing="14">
+                <Path Classes="glyph" Data="{StaticResource IconLanguage}" />
+                <TextBlock Grid.Column="1" Classes="groupTitle" Text="{Binding Text[Language]}" />
+                <ComboBox Grid.Column="2" AutomationProperties.Name="{Binding Text[Language]}" x:Name="LanguageSelector" ItemsSource="{Binding Languages}" SelectedIndex="{Binding LanguageIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+              </Grid>
+            </Border>
+          </StackPanel>
         </ScrollViewer>
       </TabItem>
 
       <TabItem x:Name="CaptureTab" FontSize="13" Header="{Binding Text[CaptureTab]}">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
-          <StackPanel MaxWidth="720" HorizontalAlignment="Stretch" Margin="26,12,16,20" Spacing="12">
-            <TextBlock Text="{Binding CaptureStatus}" FontWeight="SemiBold" />
-            <StackPanel Spacing="10" IsEnabled="{Binding CanApplyCapture}">
-              <StackPanel Spacing="5">
-                <TextBlock Classes="field" Text="{Binding Text[CaptureProvider]}" />
-                <ComboBox x:Name="CaptureProviderSelector" ItemsSource="{Binding CaptureProviderChoices}" SelectedIndex="{Binding Capture.ProviderIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="12">
+            <Border Classes="panel settingsGroup">
+              <Grid ColumnDefinitions="Auto,*,244" ColumnSpacing="14">
+                <Path Classes="glyph" Data="{StaticResource IconCapture}" />
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Classes="groupTitle" Text="{Binding Text[CaptureProvider]}" />
+                  <TextBlock Classes="muted" Text="{Binding CaptureStatus}" TextWrapping="Wrap" />
+                </StackPanel>
+                <ComboBox x:Name="CaptureProviderSelector" Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                          ItemsSource="{Binding CaptureProviderChoices}" SelectedIndex="{Binding Capture.ProviderIndex, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding Text[CaptureProvider]}" IsEnabled="{Binding CanApplyCapture}">
                   <ComboBox.ItemTemplate><DataTemplate x:DataType="models:LocalizedOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
                 </ComboBox>
-              </StackPanel>
-              <StackPanel Spacing="5">
-                <TextBlock Classes="field" Text="{Binding Text[CaptureFolder]}" />
+              </Grid>
+            </Border>
+            <Border Classes="panel settingsGroup">
+              <StackPanel Spacing="10" IsEnabled="{Binding CanApplyCapture}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Path Classes="glyph" Data="{StaticResource IconFolder}" />
+                  <TextBlock Classes="groupTitle" Text="{Binding Text[CaptureFolder]}" />
+                </StackPanel>
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                  <TextBox x:Name="CaptureFolderInput" Text="{Binding Capture.Folder, Mode=TwoWay}" MinWidth="340" />
+                  <TextBox x:Name="CaptureFolderInput" Text="{Binding Capture.Folder, Mode=TwoWay}" AutomationProperties.Name="{Binding Text[CaptureFolder]}" />
                   <Button Grid.Column="1" Content="{Binding Text[Browse]}" Click="BrowseCaptureFolderClicked" />
                 </Grid>
+                <TextBlock Classes="muted" Text="{Binding Text[CaptureFolderHint]}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{Binding Text[CaptureGreenshotHint]}" TextWrapping="Wrap" IsVisible="{Binding Capture.IsGreenshot}" />
               </StackPanel>
-              <TextBlock Classes="muted" Text="{Binding Text[CaptureFolderHint]}" TextWrapping="Wrap" />
-              <TextBlock Classes="muted" Text="{Binding Text[CaptureGreenshotHint]}" TextWrapping="Wrap" IsVisible="{Binding Capture.IsGreenshot}" />
-            </StackPanel>
+            </Border>
             <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
               <Button x:Name="ApplyCaptureButton" Classes="primary" Content="{Binding Text[CaptureApply]}" Click="ApplyCaptureClicked" IsEnabled="{Binding CanApplyCapture}" />
               <Button x:Name="StopCaptureButton" Content="{Binding Text[CaptureStop]}" Click="StopCaptureClicked" IsEnabled="{Binding CanStopCapture}" />
@@ -158,9 +226,5 @@
         </ScrollViewer>
       </TabItem>
     </TabControl>
-
-    <Grid Grid.Row="2" MaxWidth="1040" HorizontalAlignment="Stretch" Margin="26,12,16,0">
-      <TextBlock Classes="muted" Text="{Binding Text[SessionHint]}" VerticalAlignment="Center" HorizontalAlignment="Right" />
-    </Grid>
   </Grid>
 </UserControl>

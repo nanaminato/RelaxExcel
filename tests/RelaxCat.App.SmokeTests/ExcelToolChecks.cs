@@ -89,11 +89,12 @@ internal static class ExcelToolChecks
         Check(tool.SelectedSheet!.Styles.Count == 10, "The optimized workbook did not expose its styles");
         capture("excel-tool-result-light.png");
 
-        // Minimum window size: both panels stay reachable and the primary actions stay visible.
+        // Both panels stay reachable on either side of the stacking breakpoint.
         window.Width = 1000; window.Height = 680; Dispatcher.UIThread.RunJobs();
         Check(excelPage.FindControl<Button>("OptimizeButton")!.IsEffectivelyVisible,
             "Excel tool actions disappeared at the minimum window size");
         capture("excel-tool-narrow-light.png");
+        ResponsiveChecks.CheckTool(window, excelPage.FindControl<ScrollViewer>("ToolScroll")!, capture, "excel-tool");
         window.Width = 1280; window.Height = 850; Dispatcher.UIThread.RunJobs();
 
         window.Workspace.ThemeIndex = 0;

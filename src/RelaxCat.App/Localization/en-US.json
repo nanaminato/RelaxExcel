@@ -100,6 +100,7 @@
     "Loading": "Loading preview…",
     "SettingsHint": "Configure image layout, Excel export, and screenshot integration.",
     "SizingTab": "Size & rules",
+    "ImageSizing": "Image size and scaling",
     "ExcelTab": "Excel layout",
     "AppearanceTab": "Appearance & language",
     "DesignWidth": "Design width",
