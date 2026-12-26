@@ -19,7 +19,17 @@ dotnet build src/RelaxPack.Cli -c Release
 
 版本优先使用 -Version 指定的 X.Y.Z，其次使用 HEAD 唯一的 vX.Y.Z 标签，最后使用应用项目版本。打包前请核对工作区改动和版本，脚本不会自动递增版本号。
 
-每次运行都在 artifacts/relaxpack 下创建独立目录。只分发脚本验证通过的 win-x64 目录中的安装器、便携 ZIP 和 SHA256SUMS.txt。安装器注册到当前用户的已安装应用，并创建开始菜单快捷方式。可运行安装器加参数 `--silent --preview` 检查嵌入清单，退出码应为 0。正式发布前还需在目标环境验收安装、升级、卸载和便携版启动。
+每次运行都会在 `artifacts/relaxpack/<构建 ID>` 下生成发布文件和项目清单。只分发脚本最后一行 `Verified packages in` 指向的目录中的安装器、便携 ZIP 和 SHA256SUMS.txt。
+
+- 普通工作区默认输出到本次构建目录下的 `win-x64`。
+- 如果发布的应用继承了 Windows 低完整性标签，脚本会将最终产物直接打包到 `%LOCALAPPDATA%\RelaxCat-Builds\<版本>-<构建 ID>\win-x64`。
+- 可用 `-OutputRoot` 指定其他输出根目录。若生成的安装器仍为低完整性，脚本将报错并停止分发验证。
+
+## 安装时无法创建 RelaxCat.relaxpack-lock
+
+安装器在目标目录旁创建临时锁，用于防止并发安装。低完整性的安装器通常无法写入 `%LOCALAPPDATA%\Programs`，即使当前用户有写权限也会报访问被拒绝。可用 `icacls <安装器路径>` 检查标签。若显示低完整性，请重新打包并从脚本报告的目录启动，避免从低完整性工作区运行。无需删除安装锁或放宽 Programs 目录权限。
+
+`--silent --preview` 只检查包内容，不创建安装锁。实际安装还会注册当前用户的已安装应用并创建开始菜单快捷方式。正式发布前应在隔离的 Windows 环境验证安装、启动、升级、卸载和便携版启动。
 
 ## 优化审查
 
