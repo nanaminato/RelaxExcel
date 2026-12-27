@@ -68,7 +68,7 @@ Office 要求保留命名样式的名称及基础 XF 所属关系有效且唯一
 
 ```text
 A = 原始工作簿
-B = RelaxCat 写出的独立工作簿
+B = RelaxExcel 写出的独立工作簿
 C = B 经目标 Excel 打开、保存并重新打开后的工作簿
 ```
 

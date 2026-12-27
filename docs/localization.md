@@ -1,11 +1,11 @@
 # 外部 JSON 本地化
 
-RelaxCat 使用稳定资源键和外部 JSON 语言包，文案维护在：
+RelaxExcel 使用稳定资源键和外部 JSON 语言包，文案维护在：
 
-- `src/RelaxCat.App/Localization/zh-CN.json`：简体中文基线。
-- `src/RelaxCat.App/Localization/ja-JP.json`：日文。
-- `src/RelaxCat.App/Localization/en-US.json`：English（英语）。
-- `src/RelaxCat.App/Localization/ko-KR.json`：한국어（韩语）。
+- `src/RelaxExcel.App/Localization/zh-CN.json`：简体中文基线。
+- `src/RelaxExcel.App/Localization/ja-JP.json`：日文。
+- `src/RelaxExcel.App/Localization/en-US.json`：English（英语）。
+- `src/RelaxExcel.App/Localization/ko-KR.json`：한국어（韩语）。
 
 四份语言包使用相同键集，具体数量以当前资源校验结果为准，覆盖图片工作区、设置、截图监控、Excel 单文件/批量优化和诊断结果。设置页按中文、日文、英语、韩语顺序显示。
 
@@ -33,7 +33,7 @@ RelaxCat 使用稳定资源键和外部 JSON 语言包，文案维护在：
 
 ```powershell
 python tools/verify-localization.py
-dotnet run --project tests/RelaxCat.App.SmokeTests -- --excel-tool-only
+dotnet run --project tests/RelaxExcel.App.SmokeTests -- --excel-tool-only
 ```
 
 脚本检查重复键、非空字符串、所有已发现语言包的元数据、键集与占位符编号一致性，以及 C#/XAML 的字面量资源引用。动态拼接键由现有功能冒烟检查覆盖。桌面检查读取实际构建输出的 JSON，验证全部资源、即时切换和回退行为。

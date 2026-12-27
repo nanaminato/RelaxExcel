@@ -1,6 +1,8 @@
-# RelaxCat Singularity Entry
+# RelaxExcel Singularity Entry
 
 Read [config.md](config.md) for the pinned protocol and adoption boundary.
+
+Earlier intent records use the former name RelaxCat for RelaxExcel. Their original wording is preserved.
 
 For each task:
 
@@ -17,7 +19,7 @@ Only `Confirmed` singularities are authoritative project intent. The technical d
 
 ## CLI and local editor
 
-With the pinned Singularity checkout alongside RelaxCat, run these commands from the RelaxCat root:
+With the pinned Singularity checkout alongside RelaxExcel, run these commands from the RelaxExcel root:
 
 ```powershell
 python ../singularity/tools/singularity.py validate

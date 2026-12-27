@@ -3,7 +3,7 @@
 The GUI's existing copyable diagnostic JSON and the CLI `diagnostics` command now use schema version 2. `UnsupportedPartDetails` explains the previously undifferentiated `unsupportedParts` gate without exporting document metadata. No document upload is needed.
 
 ```sh
-RelaxCat.ExcelTool diagnostics input.xlsx --destructive-styles
+RelaxExcel.ExcelTool diagnostics input.xlsx --destructive-styles
 ```
 
 Example (synthetic only):

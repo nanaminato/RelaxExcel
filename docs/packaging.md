@@ -19,9 +19,11 @@ dotnet build src/RelaxPack.Cli -c Release
 
 版本优先使用 -Version 指定的 X.Y.Z。应用项目文件未修改时，优先使用 HEAD 唯一的 vX.Y.Z 标签。没有对应标签或项目文件有本地修改时，使用项目版本。打包前请核对工作区改动和版本，脚本不会自动递增版本号。
 
-RelaxExcel 沿用原产品 ID `RelaxCat`、默认安装目录及设置目录，以兼容已有安装。RelaxPack 按产品 ID 命名输出，脚本校验后将文件改名为 `RelaxExcel-<版本>-Setup.exe` 和 `RelaxExcel-<版本>-portable.zip`，同步更新校验清单。便携版入口为 `RelaxExcel.exe`。
+RelaxExcel 沿用原产品 ID `RelaxCat` 和默认安装目录，以兼容已有安装。RelaxPack 按产品 ID 命名输出，脚本校验后将文件改名为 `RelaxExcel-<版本>-Setup.exe` 和 `RelaxExcel-<版本>-portable.zip`，同步更新校验清单。便携版入口为 `RelaxExcel.exe`。
 
-安装向导的 `icon` 和 Windows 已安装应用的 `installedAppIcon` 是两个独立配置。脚本将 `src/RelaxCat.App/Assets/relaxcat.ico` 复制到生成的 `project.json` 旁边，打包后从 Setup 的图标组 1 加载 16 和 48 像素图标进行检查。
+Release 默认将设置、截图和 Greenshot 配置保存在 `%LOCALAPPDATA%\RelaxExcel`。如果只有旧目录 `%LOCALAPPDATA%\RelaxCat`，升级后会继续使用它。Debug 在应用输出目录下使用同样的查找顺序，优先使用 `RelaxExcel.DebugData`，其次是 `RelaxCat.DebugData`。
+
+安装向导的 `icon` 和 Windows 已安装应用的 `installedAppIcon` 是两个独立配置。脚本将 `src/RelaxExcel.App/Assets/relaxexcel.ico` 复制到生成的 `project.json` 旁边，打包后从 Setup 的图标组 1 加载 16 和 48 像素图标进行检查。
 
 每次运行都会在 `artifacts/relaxpack/<构建 ID>` 下生成发布文件和项目清单。只分发脚本最后一行 `Verified packages in` 指向的目录中的安装器、便携 ZIP 和 SHA256SUMS.txt。
 

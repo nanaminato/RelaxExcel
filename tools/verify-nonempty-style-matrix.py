@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generated-data-only compatibility integration test. Requires openpyxl and Pillow.
 
---tool 'dotnet tools/RelaxCat.ExcelTool/bin/Release/net10.0/RelaxCat.ExcelTool.dll'
+--tool 'dotnet tools/RelaxExcel.ExcelTool/bin/Release/net10.0/RelaxExcel.ExcelTool.dll'
 Runs the built optimizer; without --tool only creates and validates input fixtures.
 This is package/model verification, NOT Microsoft Excel rendering or COM verification.
 """

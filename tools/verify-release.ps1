@@ -15,21 +15,21 @@ Push-Location $root
 try {
     python tools/verify-localization.py
     python tools/verify-architecture.py
-    dotnet build RelaxCat.sln -c Release -v minimal
+    dotnet build RelaxExcel.sln -c Release -v minimal
     # A low-integrity testhost cannot subscribe to its parent's exit event.
     # Run only the built test output in a per-invocation, normal user temp directory.
-    $test = [IO.Directory]::CreateTempSubdirectory('RelaxCat-tests-')
+    $test = [IO.Directory]::CreateTempSubdirectory('RelaxExcel-tests-')
     try {
-        Copy-Item -Path 'tests/RelaxCat.Core.Tests/bin/Release/net10.0/*' -Destination $test.FullName -Recurse
-        dotnet vstest "$($test.FullName)/RelaxCat.Core.Tests.dll" "--ResultsDirectory:$run" "--Logger:trx;LogFileName=core.trx"
+        Copy-Item -Path 'tests/RelaxExcel.Core.Tests/bin/Release/net10.0/*' -Destination $test.FullName -Recurse
+        dotnet vstest "$($test.FullName)/RelaxExcel.Core.Tests.dll" "--ResultsDirectory:$run" "--Logger:trx;LogFileName=core.trx"
     } finally {
         $resolved = (Resolve-Path -LiteralPath $test.FullName).Path
         if ($resolved -eq $test.FullName -and $test.Parent.FullName -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) -and
-            $test.Name.StartsWith('RelaxCat-tests-')) {
+            $test.Name.StartsWith('RelaxExcel-tests-')) {
             Remove-Item -LiteralPath $resolved -Recurse -Force
         }
     }
-    $smoke = Join-Path $root 'tests/RelaxCat.App.SmokeTests/bin/Release/net10.0-windows/RelaxCat.App.SmokeTests.dll'
+    $smoke = Join-Path $root 'tests/RelaxExcel.App.SmokeTests/bin/Release/net10.0-windows/RelaxExcel.App.SmokeTests.dll'
     $flags = @()
     if ($Excel) { $flags += '--excel' }
     if ($Greenshot) { $flags += '--greenshot' }
@@ -38,7 +38,7 @@ try {
     dotnet $smoke --gallery-benchmark
 
     # Distinct style identities collapse only in the explicitly lossy synthetic run.
-    $cli = Join-Path $root 'tools/RelaxCat.ExcelTool/bin/Release/net10.0/RelaxCat.ExcelTool.dll'
+    $cli = Join-Path $root 'tools/RelaxExcel.ExcelTool/bin/Release/net10.0/RelaxExcel.ExcelTool.dll'
     python "$PSScriptRoot/generate-destructive-style-benchmark.py" --styles 2048 --rows 12000 --output input.xlsx
     $before = (Get-FileHash input.xlsx).Hash
     $measurements = foreach ($mode in 'default','lossy') {

@@ -19,9 +19,9 @@
 ## 运行
 
 ```powershell
-dotnet build RelaxCat.sln -c Release
-dotnet test RelaxCat.sln -c Release --no-build
-dotnet run --project tests/RelaxCat.App.SmokeTests -c Release --no-build -- --greenshot --excel
+dotnet build RelaxExcel.sln -c Release
+dotnet test RelaxExcel.sln -c Release --no-build
+dotnet run --project tests/RelaxExcel.App.SmokeTests -c Release --no-build -- --greenshot --excel
 ./tools/package-win-x64.ps1
 ```
 

@@ -6,9 +6,9 @@
 
 ```sh
 python -m pip install openpyxl Pillow
-dotnet build tools/RelaxCat.ExcelTool -c Release
-python tools/verify-nonempty-style-matrix.py --output-dir /tmp/relaxcat-matrix \
-  --tool 'dotnet tools/RelaxCat.ExcelTool/bin/Release/net10.0/RelaxCat.ExcelTool.dll'
+dotnet build tools/RelaxExcel.ExcelTool -c Release
+python tools/verify-nonempty-style-matrix.py --output-dir /tmp/relaxexcel-matrix \
+  --tool 'dotnet tools/RelaxExcel.ExcelTool/bin/Release/net10.0/RelaxExcel.ExcelTool.dll'
 ```
 
 The default is 48,846 base formats and named styles, with distinct identities but repeated base formatting. Six live cell formats refer to different copied base identities. `--styles 100` provides a fast smoke test. Omitting `--tool` validates only generated inputs, explicitly reported as such. Output is generated in the chosen directory and is not committed.

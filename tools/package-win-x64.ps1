@@ -7,8 +7,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # Check the integrity label and the icon resource used by the RelaxPack wizard.
-if (-not ('RelaxCat.PackageLabel' -as [type])) {
-    Add-Type -Namespace RelaxCat -Name PackageLabel -MemberDefinition @'
+if (-not ('RelaxExcel.PackageLabel' -as [type])) {
+    Add-Type -Namespace RelaxExcel -Name PackageLabel -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError=true, CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
 public static extern bool GetFileSecurity(string path, uint info, byte[] descriptor, uint size, out uint needed);
 
@@ -39,7 +39,7 @@ function Test-LowIntegrityLabel([string]$Path) {
     $bytes = [byte[]]::new(1024)
     [uint32]$needed = 0
     # LABEL_SECURITY_INFORMATION returns just the integrity ACE, without audit privileges.
-    if (![RelaxCat.PackageLabel]::GetFileSecurity($Path, 0x10, $bytes, $bytes.Length, [ref]$needed)) {
+    if (![RelaxExcel.PackageLabel]::GetFileSecurity($Path, 0x10, $bytes, $bytes.Length, [ref]$needed)) {
         throw [ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error())
     }
     $descriptor = [Security.AccessControl.RawSecurityDescriptor]::new($bytes, 0)
@@ -56,13 +56,13 @@ $root = Split-Path $PSScriptRoot
 if (!$RelaxPackRoot) { $RelaxPackRoot = 'E:\Projects\RelaxPack' }
 $cli = (Get-Item "$RelaxPackRoot/src/RelaxPack.Cli/bin/Release/net11.0/RelaxPack.Cli.exe").FullName
 $engine = (Get-Item "$RelaxPackRoot/src/RelaxPack.Bootstrapper/bin/Release/net11.0/win-x64/native/RelaxPack.Bootstrapper.exe").FullName
-$project = "$root/src/RelaxCat.App/RelaxCat.App.csproj"
+$project = "$root/src/RelaxExcel.App/RelaxExcel.App.csproj"
 if (!$Version -and (Get-Command git -ErrorAction SilentlyContinue)) {
     $tags = @(git -C $root tag --points-at HEAD 2>$null | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' })
     if ($tags.Count -gt 1) { throw 'Multiple release tags. Specify -Version.' }
     if ($tags.Count) {
         # A local version bump can still sit on the previous release tag.
-        $edited = git -C $root diff --name-only HEAD -- src/RelaxCat.App/RelaxCat.App.csproj
+        $edited = git -C $root diff --name-only HEAD -- src/RelaxExcel.App/RelaxExcel.App.csproj
         if (!$edited) { $Version = $tags[0].Substring(1) }
     }
 }
@@ -80,20 +80,20 @@ if ($options.framework.name -ne 'Microsoft.NETCore.App' -or $options.framework.v
     $options.includedFrameworks -or (Test-Path "$payload/coreclr.dll")) { throw 'Expected framework-dependent .NET 10' }
 Get-Item -LiteralPath "$payload/RelaxExcel.dll" | Out-Null
 foreach ($module in 'Application', 'Core', 'Excel', 'Infrastructure.Windows') {
-    Get-Item -LiteralPath "$payload/RelaxCat.$module.dll" | Out-Null
+    Get-Item -LiteralPath "$payload/RelaxExcel.$module.dll" | Out-Null
 }
 $greenshot = "$payload/Providers/Greenshot"
 if ((Get-FileHash "$greenshot/portable.zip").Hash -ne (Get-Content "$greenshot/dependency.json" -Raw | ConvertFrom-Json).sha256) {
     throw 'Greenshot checksum mismatch'
 }
-foreach ($file in Get-ChildItem "$root/src/RelaxCat.App/Localization/*.json") {
+foreach ($file in Get-ChildItem "$root/src/RelaxExcel.App/Localization/*.json") {
     Get-Item "$payload/Localization/$($file.Name)" | Out-Null
 }
 Copy-Item "$root/LICENSE" $payload
 $manifest = Get-Content "$PSScriptRoot/relaxpack.json" -Raw | ConvertFrom-Json
 $manifest.product.version = $Version
 # RelaxPack resolves icon relative to the generated project.json, outside the payload.
-Copy-Item -LiteralPath "$root/src/RelaxCat.App/Assets/relaxcat.ico" -Destination "$work/$($manifest.icon)"
+Copy-Item -LiteralPath "$root/src/RelaxExcel.App/Assets/relaxexcel.ico" -Destination "$work/$($manifest.icon)"
 $manifest | ConvertTo-Json -Depth 10 | Set-Content "$work/project.json"
 # A low-integrity Setup cannot create its transaction lock in LocalAppData\Programs.
 # Compile directly into a fresh directory so Windows applies the destination's label.
@@ -108,7 +108,7 @@ $output = if ($OutputRoot) {
 if ($LASTEXITCODE) { throw 'RelaxPack compile failed' }
 
 $setup = Get-Item "$output/$($manifest.product.id)-$Version-Setup.exe"
-[RelaxCat.PackageLabel]::CheckSetupIcon($setup.FullName)
+[RelaxExcel.PackageLabel]::CheckSetupIcon($setup.FullName)
 if (Test-LowIntegrityLabel $setup.FullName) {
     throw 'Setup has low integrity and cannot install to the user Programs folder. Choose a normal user directory with -OutputRoot.'
 }

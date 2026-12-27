@@ -4,14 +4,14 @@
 
 | 项目 | 直接引用 | 职责 |
 | --- | --- | --- |
-| RelaxCat.Core | 无 | 图片尺寸与缩放规则、排版、导出协议、拖放路径解析、快捷键解析 |
-| RelaxCat.Excel | 无 | 本地 OOXML 分析、样式优化、验证、输出、批量任务、工作簿生成和原图提取 |
-| RelaxCat.Application | Core、Excel | 操作互斥、取消、图片导入和导出、截图生命周期、单文件与批量用例 |
-| RelaxCat.Infrastructure.Windows | Application | Excel COM、Windows 图像元数据、Greenshot、设置文件读写 |
-| RelaxCat.App | Application、Infrastructure.Windows | Avalonia 视图、样式、视图模型、窗口交互、缩略图缓存和依赖组装 |
-| RelaxCat.ExcelTool | Excel | 命令行解析与报告 |
+| RelaxExcel.Core | 无 | 图片尺寸与缩放规则、排版、导出协议、拖放路径解析、快捷键解析 |
+| RelaxExcel.Excel | 无 | 本地 OOXML 分析、样式优化、验证、输出、批量任务、工作簿生成和原图提取 |
+| RelaxExcel.Application | Core、Excel | 操作互斥、取消、图片导入和导出、截图生命周期、单文件与批量用例 |
+| RelaxExcel.Infrastructure.Windows | Application | Excel COM、Windows 图像元数据、Greenshot、设置文件读写 |
+| RelaxExcel.App | Application、Infrastructure.Windows | Avalonia 视图、样式、视图模型、窗口交互、缩略图缓存和依赖组装 |
+| RelaxExcel.ExcelTool | Excel | 命令行解析与报告 |
 
-桌面项目使用轻量 MVVM。窗口处理文件选择器、焦点、剪贴板、快捷键和关闭请求。视图模型保存页面状态，配套的 Actions 将服务结果转换成可本地化的状态。应用层不引用 Avalonia。文件夹监控使用跨平台的 FileSystemWatcher，放在 Application/FileMonitoring 中，以便在无 Windows 桌面环境下测试。使用独立库的调用方需要将 RelaxCat.Core.Excel 命名空间和项目引用迁移至 RelaxCat.Excel。CLI 参数、设置 JSON 和语言包格式保持兼容。
+桌面项目使用轻量 MVVM。窗口处理文件选择器、焦点、剪贴板、快捷键和关闭请求。视图模型保存页面状态，配套的 Actions 将服务结果转换成可本地化的状态。应用层不引用 Avalonia。文件夹监控使用跨平台的 FileSystemWatcher，放在 Application/FileMonitoring 中，以便在无 Windows 桌面环境下测试。使用独立库的调用方需要同步更新项目引用和命名空间前缀。离线工作簿处理代码位于 `RelaxExcel.Excel` 项目。CLI 参数、设置 JSON 和语言包格式保持兼容。
 
 ## 任务与资源
 

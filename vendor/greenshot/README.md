@@ -2,7 +2,7 @@
 
 `portable.zip` is the unmodified official Windows portable pre-release identified in `dependency.json`.
 The SHA-256 matches the digest published by the upstream GitHub release API. It is copied into build/publish output;
-RelaxCat verifies it and expands it into its own local application-data cache when selecting Greenshot.
+RelaxExcel verifies it and expands it into its own local application-data cache when selecting Greenshot.
 No machine-wide Greenshot installation is required. This full portable build is x64 and requires .NET Framework 4.8.
 
 Greenshot is a separate executable. Its license is reproduced in `LICENSE.txt` and retained inside the original archive,

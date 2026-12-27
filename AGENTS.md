@@ -1,4 +1,4 @@
-# RelaxCat Agent Instructions
+# RelaxExcel Agent Instructions
 
 ## Singularity Protocol
 

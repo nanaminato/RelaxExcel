@@ -8,12 +8,12 @@ Specification: https://github.com/nanaminato/singularity/blob/1348ea9a8c7467d97c
 
 Protocol status: Draft
 
-Adoption scope: RelaxCat product behavior, image sizing/layout rules, capture workflow, and Excel export behavior. Ordinary implementation details remain derived unless explicitly promoted by the human.
+Adoption scope: RelaxExcel product behavior, image sizing/layout rules, capture workflow, and Excel export behavior. Ordinary implementation details remain derived unless explicitly promoted by the human.
 
 Intent records: singularities/ (TOML format 2)
 
 Derived decisions: decisions/
 
-Regions: Omitted for now because RelaxCat is still small; add regions only when they materially reduce agent search scope.
+Regions: Omitted for now because RelaxExcel is still small; add regions only when they materially reduce agent search scope.
 
 Adoption basis: The repository owner explicitly requested on 2026-10-20 that the Singularity constraints be introduced into RelaxCat to constrain coding agents.

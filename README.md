@@ -44,18 +44,18 @@ RelaxExcel 原名 RelaxCat。旧版升级继续使用原安装目录和设置。
 需要构建用 .NET SDK 10.0.300（见 `global.json`，允许同一功能带的补丁更新）。SDK 已包含运行时；桌面应用与 Excel COM 工作流请在 Windows 上运行。
 
 ```powershell
-dotnet run --project src/RelaxCat.App -c Release
+dotnet run --project src/RelaxExcel.App -c Release
 ```
 
-也可启动构建生成的 `src/RelaxCat.App/bin/Release/net10.0-windows/RelaxExcel.exe`。
+也可启动构建生成的 `src/RelaxExcel.App/bin/Release/net10.0-windows/RelaxExcel.exe`。
 
 **在 Rider 中调试**时，选择 `Debug | Any CPU`。默认项目配置通过系统 `dotnet` 启动 `RelaxExcel.dll`，Debug 不生成独立 EXE，避免工作区的低完整性标签阻止 Rider 热重载管道连接。Release 仍生成 `RelaxExcel.exe`。
 
 如果 Rider 仍尝试启动旧 EXE，请重新加载项目，或使用仓库中的 `RelaxExcel (dotnet)` 运行配置。该配置默认使用 `C:\Program Files\dotnet\dotnet.exe`。也可以在普通 PowerShell 中从仓库根目录运行以下命令，无需管理员权限。
 
 ```powershell
-dotnet build src/RelaxCat.App -c Debug
-dotnet ./src/RelaxCat.App/bin/Debug/net10.0-windows/RelaxExcel.dll
+dotnet build src/RelaxExcel.App -c Debug
+dotnet ./src/RelaxExcel.App/bin/Debug/net10.0-windows/RelaxExcel.dll
 ```
 
 ## 导出图片
@@ -171,13 +171,13 @@ scale = 0.9
 
 ```powershell
 # 只读分析；--json 输出机器可读结果
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- analyze path\to\book.xlsx --json
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- analyze path\to\book.xlsx --json
 
 # 默认模式，输出目录须已存在，输出文件请选择新路径
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- optimize path\to\book.xlsx --output path\to\book.optimized.xlsx
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- optimize path\to\book.xlsx --output path\to\book.optimized.xlsx
 
 # 批量处理，默认递归且跳过已有输出
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- batch path\to\input --output-dir path\to\output
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- batch path\to\input --output-dir path\to\output
 ```
 
 三个命令均支持上表中的模式开关。保留 `.xlsx` / `.xlsm` 输入扩展名；宏二进制保留不代表宏行为已验证。遇到拒绝访问、跳过或无明显缩减时，按 [故障排查与验收](docs/excel-style-optimizer.md#故障排查) 检查原因，不要关闭系统保护来强行写入。
@@ -195,20 +195,20 @@ dotnet run --project tools/RelaxCat.ExcelTool -c Release -- batch path\to\input 
 也可按需单独运行以下命令。
 
 ```powershell
-dotnet build RelaxCat.sln -c Release
-dotnet test RelaxCat.sln -c Release --no-build
-dotnet run --project tests/RelaxCat.App.SmokeTests -c Release --no-build
+dotnet build RelaxExcel.sln -c Release
+dotnet test RelaxExcel.sln -c Release --no-build
+dotnet run --project tests/RelaxExcel.App.SmokeTests -c Release --no-build
 # 只跑 Excel 样式优化页面流程：生成 artifacts/excel-tool-sample.xlsx、执行分析/优化并截图
-dotnet run --project tests/RelaxCat.App.SmokeTests -c Release --no-build -- --excel-tool-only
+dotnet run --project tests/RelaxExcel.App.SmokeTests -c Release --no-build -- --excel-tool-only
 # 只跑 Excel 批量优化页面流程
-dotnet run --project tests/RelaxCat.App.SmokeTests -c Release --no-build -- --excel-batch-only
+dotnet run --project tests/RelaxExcel.App.SmokeTests -c Release --no-build -- --excel-batch-only
 # 可选：实际启动测试专用 Excel，导出并验证，然后关闭该测试实例
-dotnet ./tests/RelaxCat.App.SmokeTests/bin/Release/net10.0-windows/RelaxCat.App.SmokeTests.dll --excel
+dotnet ./tests/RelaxExcel.App.SmokeTests/bin/Release/net10.0-windows/RelaxExcel.App.SmokeTests.dll --excel
 # 仅在带低完整性标签的构建目录中，通过 exe 验证导出提示，不应启动 Excel
-./tests/RelaxCat.App.SmokeTests/bin/Release/net10.0-windows/RelaxCat.App.SmokeTests.exe --excel-low-integrity
+./tests/RelaxExcel.App.SmokeTests/bin/Release/net10.0-windows/RelaxExcel.App.SmokeTests.exe --excel-low-integrity
 # 可选：真实 Greenshot 截图链路、切换、异常退出、关闭清理
 # 需要没有其他 Greenshot 正在运行；测试恢复鼠标原位置，只清理自己的进程
-dotnet ./tests/RelaxCat.App.SmokeTests/bin/Release/net10.0-windows/RelaxCat.App.SmokeTests.dll --greenshot --excel
+dotnet ./tests/RelaxExcel.App.SmokeTests/bin/Release/net10.0-windows/RelaxExcel.App.SmokeTests.dll --greenshot --excel
 ```
 
 以上是验证命令，不是本分支全部通过的声明。Core 测试包含 Excel 样式分析、去重映射、包保留、合并单元格与批量扫描/继续处理的用例；无界面冒烟测试用于检查页面与模型流程，不能代替 Windows 桌面与 Excel 实测。版本化验证记录见 [样式引用图验证](docs/excel-style-graph-validation.md) 和 [有损模式验证](docs/destructive-style-cleanup.md#verification-performed)。直接集成 Windows 原生截图工具及更多图片格式仍待后续实现。产品意图入口为 `.singularity/README.md`，截图集成验证记录为 `docs/capture-validation.md`，Excel 样式优化记录为 `docs/excel-style-optimizer.md`。
@@ -219,4 +219,4 @@ dotnet ./tests/RelaxCat.App.SmokeTests/bin/Release/net10.0-windows/RelaxCat.App.
 
 随应用分发的 Greenshot 是独立的第三方程序，遵循 **GPL v3**，不受上述授权影响。分发时须保留其许可证与对应的未修改源码，详见 [`vendor/greenshot/README.md`](vendor/greenshot/README.md)。界面与图像处理依赖（Avalonia、SkiaSharp 等）以 MIT 许可发布，具体版本与许可声明见各自的 NuGet 包。
 
-界面翻译维护在 `src/RelaxCat.App/Localization/` 下的 `zh-CN.json`、`ja-JP.json`、`en-US.json`、`ko-KR.json`，构建/发布时复制到应用目录。语言包格式、回退行为及校验命令见 [本地化说明](docs/localization.md)。
+界面翻译维护在 `src/RelaxExcel.App/Localization/` 下的 `zh-CN.json`、`ja-JP.json`、`en-US.json`、`ko-KR.json`，构建/发布时复制到应用目录。语言包格式、回退行为及校验命令见 [本地化说明](docs/localization.md)。

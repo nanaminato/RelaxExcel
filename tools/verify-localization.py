@@ -4,7 +4,7 @@ import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / "src/RelaxCat.App"
+APP = ROOT / "src/RelaxExcel.App"
 
 def unique_object(pairs):
     result = {}

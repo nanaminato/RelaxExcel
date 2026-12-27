@@ -1,6 +1,6 @@
 # Local compatibility diagnostics
 
-Use `RelaxCat.ExcelTool diagnostics workbook.xlsx --destructive-styles` to produce a sharing-oriented JSON summary. Omit the destructive option to diagnose conservative mode. This is read-only and does not optimize or upload the workbook. The desktop analysis page also offers a selectable JSON summary under its diagnostic summary expander.
+Use `RelaxExcel.ExcelTool diagnostics workbook.xlsx --destructive-styles` to produce a sharing-oriented JSON summary. Omit the destructive option to diagnose conservative mode. This is read-only and does not optimize or upload the workbook. The desktop analysis page also offers a selectable JSON summary under its diagnostic summary expander.
 
 The summary reports every **detected gate category**, not just the first reason. Categories represent presence, not counts of individual occurrences. Unsupported parts, unknown style extensions, package extensions and unsupported references are independent gates; clearing one does not imply the others have cleared. Failed parsing produces a generic CLI error without workbook details; a complete analysis cannot be promised for malformed input.
 

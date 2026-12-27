@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>RelaxExcel</AssemblyName>
+    <RootNamespace>RelaxExcel.App</RootNamespace>
+    <Product>RelaxExcel</Product>
+    <ApplicationIcon>Assets/relaxexcel.ico</ApplicationIcon>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- A low-integrity apphost cannot connect to Rider's hot reload pipe. Use the SDK host for Debug. -->
+    <UseAppHost Condition="'$(Configuration)' == 'Debug'">false</UseAppHost>
+    <Version>0.6.1</Version>
+    <PublishSelfContained>false</PublishSelfContained>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <ProjectReference Include="../RelaxExcel.Application/RelaxExcel.Application.csproj" />
+    <ProjectReference Include="../RelaxExcel.Infrastructure.Windows/RelaxExcel.Infrastructure.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/*" />
+    <Content Include="Localization/*.json" ExcludeFromSingleFile="true" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../vendor/greenshot/*" Link="Providers/Greenshot/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ExcludeReleaseSymbols" AfterTargets="ComputeFilesToPublish" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>

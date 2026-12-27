@@ -1,6 +1,6 @@
 # Excel 样式优化指南
 
-适用于本分支的桌面应用和 `tools/RelaxCat.ExcelTool`。本指南以可操作流程、数据边界和验收标准描述能力，不将自动化测试视为生产兼容性认证。发布包的功能以其对应提交为准。
+适用于本分支的桌面应用和 `tools/RelaxExcel.ExcelTool`。本指南以可操作流程、数据边界和验收标准描述能力，不将自动化测试视为生产兼容性认证。发布包的功能以其对应提交为准。
 
 ## 支持范围
 
@@ -83,23 +83,23 @@
 
 ```powershell
 # 分析，不生成优化文件
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- analyze input.xlsx --json
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- analyze input.xlsx --json
 
 # 默认优化，输出目录必须已存在
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- optimize input.xlsx --output output.xlsx --json
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- optimize input.xlsx --output output.xlsx --json
 
 # 在已知引用图内回收
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- optimize input.xlsx --output output-gc.xlsx --gc
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- optimize input.xlsx --output output-gc.xlsx --gc
 
 # 先审核有损计划，再输出独立文件
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- analyze input.xlsx --destructive-styles --json
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- optimize input.xlsx --output output-lossy.xlsx --destructive-styles --json
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- analyze input.xlsx --destructive-styles --json
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- optimize input.xlsx --output output-lossy.xlsx --destructive-styles --json
 
 # 批量处理；可选 --no-recursive、--overwrite
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- batch input-folder --output-dir output-folder --json
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- batch input-folder --output-dir output-folder --json
 
 # 只输出有范围限制的扩展类型诊断
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- extensions input.xlsx
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- extensions input.xlsx
 ```
 
 `analyze`、`optimize`、`batch` 均接受 `--gc`、`--remove-copied-named-styles`、`--destructive-styles`。`--json` 写到标准输出；警告可能写到标准错误，调用方应分别保存。

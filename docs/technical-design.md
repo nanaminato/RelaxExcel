@@ -1,4 +1,4 @@
-# RelaxCat Technical Design
+# RelaxExcel Technical Design
 
 > Status: Historical design with implementation notes. Current usage and supported behavior are documented in [README](../README.md). Proposals below are not a shipped-feature list.
 
@@ -8,11 +8,11 @@
 
 > The current [module map and validation commands](architecture.md) supersede the original project layout below.
 > Desktop view models coordinate application services. Windows adapters own COM, Greenshot, metadata and settings I/O.
-> The desktop and CLI share the independent RelaxCat.Excel optimizer. See [capture validation](capture-validation.md).
+> The desktop and CLI share the independent RelaxExcel.Excel optimizer. See [capture validation](capture-validation.md).
 
 ## 1. Overview
 
-RelaxCat is a Windows-first screenshot collection and Excel image layout tool with an offline workbook-style analysis and optimization feature.
+RelaxExcel is a Windows-first screenshot collection and Excel image layout tool with an offline workbook-style analysis and optimization feature.
 
 The application collects screenshots or manually imported images, calculates a display scale according to configurable rules, and exports the images into Microsoft Excel with deterministic layout and sizing.
 
@@ -25,12 +25,12 @@ Avalonia is used for the desktop UI. Windows-specific integrations such as globa
 The keyboard interception and automatic mouse movement described in the original proposal below were retired. Current capture integration manages Greenshot and monitors its output folder; see [capture validation](capture-validation.md) and the README for supported behavior.
 
 1. User selects a capture provider.
-2. If the Greenshot provider is selected, RelaxCat starts the bundled `Greenshot.exe` and manages its lifecycle.
-3. RelaxCat monitors configured global keys.
-4. When a configured key is observed, RelaxCat first moves the mouse pointer to the configured position if automatic mouse movement is enabled.
+2. If the Greenshot provider is selected, RelaxExcel starts the bundled `Greenshot.exe` and manages its lifecycle.
+3. RelaxExcel monitors configured global keys.
+4. When a configured key is observed, RelaxExcel first moves the mouse pointer to the configured position if automatic mouse movement is enabled.
 5. The key is not consumed; Greenshot continues to receive and process the same key event.
 6. Greenshot writes the captured image into a configured output folder.
-7. RelaxCat monitors that folder, waits until the new file is completely written and accessible, then imports it.
+7. RelaxExcel monitors that folder, waits until the new file is completely written and accessible, then imports it.
 8. The imported image enters the same image pipeline as a manually imported image.
 
 Windows 10/native capture is also considered a selectable capture provider. Capture-provider-specific behavior must not leak into the image/export core.
@@ -53,19 +53,21 @@ Users may manually import one or multiple images. Large imports expose progress 
 
 ## 3. Architecture
 
-Suggested solution boundaries:
+Solution structure:
 
 ```text
-RelaxCat
-├─ RelaxCat.App                 Avalonia application / composition root
-├─ RelaxCat.UI                  Views, ViewModels, UI services
-├─ RelaxCat.Core                Domain models and application logic
-├─ RelaxCat.Image               Image metadata, sizing, scale rules and cache
-├─ RelaxCat.Excel               Excel layout abstractions and export orchestration
-└─ RelaxCat.Windows             Win32, COM, Greenshot and Windows capture integrations
+RelaxExcel.sln
+├─ src/RelaxExcel.App                     Avalonia views, view models and composition root
+├─ src/RelaxExcel.Application             Import, export and capture workflows
+├─ src/RelaxExcel.Core                    Image sizing, scale rules and layout
+├─ src/RelaxExcel.Excel                   Offline OOXML processing and workbook tools
+├─ src/RelaxExcel.Infrastructure.Windows  Win32, Excel COM, Greenshot and settings
+├─ tools/RelaxExcel.ExcelTool             Command-line interface
+├─ tests/RelaxExcel.Core.Tests            Unit tests
+└─ tests/RelaxExcel.App.SmokeTests        UI and integration checks
 ```
 
-The exact number of projects may initially be smaller. The important boundary is that Core/UI must not directly own COM objects, Win32 hooks, or Greenshot processes.
+The Windows infrastructure project owns COM objects, Win32 hooks and Greenshot processes.
 
 Key service abstractions may include:
 
@@ -87,19 +89,19 @@ IWorkbookNormalizer
 
 ### 4.1 Greenshot provider
 
-Greenshot is bundled with RelaxCat as an executable dependency.
+Greenshot is bundled with RelaxExcel as an executable dependency.
 
 Responsibilities:
 
 - Start Greenshot when the provider becomes active.
-- Detect/manage the RelaxCat-owned Greenshot process.
+- Detect/manage the RelaxExcel-owned Greenshot process.
 - Configure or coordinate its output folder.
-- Stop/clean up the managed process when switching away from Greenshot or exiting RelaxCat.
+- Stop/clean up the managed process when switching away from Greenshot or exiting RelaxExcel.
 - Monitor the output folder for newly created captures.
 - Avoid importing partially written files.
 - Avoid duplicate events from `FileSystemWatcher` by de-duplicating file identity/path and waiting for file stability.
 
-RelaxCat must distinguish a process it started from unrelated Greenshot instances where practical, so application shutdown does not terminate arbitrary user processes.
+RelaxExcel must distinguish a process it started from unrelated Greenshot instances where practical, so application shutdown does not terminate arbitrary user processes.
 
 ### 4.2 Keyboard and mouse ordering
 
@@ -136,11 +138,11 @@ CalculatedDisplayWidth
 CalculatedDisplayHeight
 ```
 
-RelaxCat does not resample the source image as part of normal layout. Scaling changes the display dimensions of the Excel Shape.
+RelaxExcel does not resample the source image as part of normal layout. Scaling changes the display dimensions of the Excel Shape.
 
 ## 6. DPI normalization
 
-Applying the same nominal scale directly to images with different DPI metadata can produce inconsistent physical/display sizes in Office. RelaxCat therefore includes DPI in its size calculation so equivalent source images produce more consistent Excel output.
+Applying the same nominal scale directly to images with different DPI metadata can produce inconsistent physical/display sizes in Office. RelaxExcel therefore includes DPI in its size calculation so equivalent source images produce more consistent Excel output.
 
 The sizing engine must keep these concepts separate:
 
@@ -160,7 +162,7 @@ Configuration defines a design width and design height plus a design scale.
 
 The design size represents the reference image/design area. The design scale describes the desired displayed proportion of that reference size.
 
-If no scale rule matches an image, RelaxCat calculates a scale that makes the image as close as possible to the configured target design size while:
+If no scale rule matches an image, RelaxExcel calculates a scale that makes the image as close as possible to the configured target design size while:
 
 - preserving the original aspect ratio;
 - never exceeding the target width;
@@ -185,7 +187,7 @@ The production calculation must account for DPI normalization and Excel point co
 
 ## 8. Scale rule language
 
-Before fallback design-size calculation, RelaxCat evaluates user-defined scale rules in declaration order.
+Before fallback design-size calculation, RelaxExcel evaluates user-defined scale rules in declaration order.
 
 Example:
 
@@ -306,7 +308,7 @@ Before changing cell dimensions, temporarily freeze existing pictures and snapsh
 
 The first implementation uses late-bound Microsoft Excel/Office COM automation with APIs available in Excel 2007, 2016 and 2024, as required by S-EXCEL-004. Actual version coverage must be reported separately from API compatibility.
 
-COM/Interop remains appropriate because RelaxCat needs live Excel behavior rather than only producing an `.xlsx` package:
+COM/Interop remains appropriate because RelaxExcel needs live Excel behavior rather than only producing an `.xlsx` package:
 
 - reuse a running Excel session/workbook;
 - create workbooks from templates;
@@ -386,7 +388,7 @@ Important failure cases include:
 - malformed scale rule;
 - Excel is not installed;
 - Excel startup fails;
-- workbook/sheet is closed while RelaxCat still holds a reference;
+- workbook/sheet is closed while RelaxExcel still holds a reference;
 - COM call fails because Excel is busy;
 - user cancels during a multi-image operation;
 - template is missing or invalid.
@@ -417,7 +419,7 @@ Add/refine Windows native capture provider, diagnostics, configuration migration
 
 ## 17. Design principles
 
-RelaxCat should favor:
+RelaxExcel should favor:
 
 - deterministic layout over clever packing;
 - explicit platform boundaries over Windows calls scattered through UI code;
@@ -428,7 +430,7 @@ RelaxCat should favor:
 - cooperative cancellation;
 - independently testable sizing/layout logic.
 
-The core sizing and layout engine should be usable without Avalonia, Greenshot, or Excel. This is the main architectural improvement that allows RelaxCat to evolve beyond the original implementation without turning Windows/Office integration into the application architecture itself.
+The core sizing and layout engine should be usable without Avalonia, Greenshot, or Excel. This is the main architectural improvement that allows RelaxExcel to evolve beyond the original implementation without turning Windows/Office integration into the application architecture itself.
 
 ## 18. Excel style analysis and optimization
 
@@ -436,14 +438,14 @@ A separate offline capability reads and rewrites OOXML packages without Excel CO
 
 Implementation boundaries:
 
-- `src/RelaxCat.Excel/Analysis/ExcelStyleAnalyzer.cs` — read-only analysis of package parts, `cellXfs` counts and worksheet style usage.
-- `src/RelaxCat.Excel/Optimization/StyleDeduplicationPlan.cs` — normalized-XML identity, old-to-new format mapping, rewritten `styles.xml`.
-- `src/RelaxCat.Excel/Optimization/ExcelStyleOptimizer.cs` — package rewrite into a temporary file, verification, and atomic publication.
-- `src/RelaxCat.Excel/Batch/ExcelBatch.cs` — recursive workbook discovery and per-file batch execution with failure continuation.
-- `src/RelaxCat.Excel/Analysis/StyleSheetDocument.cs` / `ColorResolution.cs` — resolved font/fill/border/alignment/number-format previews, including theme, indexed and tinted colors.
-- `src/RelaxCat.App/Views/ExcelToolView.axaml` + `MainWindow.ExcelTool.cs` — workbook picker, worksheet style gallery, before/after effect and verified-result card.
-- `src/RelaxCat.App/Views/ExcelBatchView.axaml` + `MainWindow.ExcelBatch.cs` — folder batch page with per-file status/progress.
-- `tools/RelaxCat.ExcelTool` — CLI wrapper over the same public API, including folder batch.
+- `src/RelaxExcel.Excel/Analysis/ExcelStyleAnalyzer.cs` — read-only analysis of package parts, `cellXfs` counts and worksheet style usage.
+- `src/RelaxExcel.Excel/Optimization/StyleDeduplicationPlan.cs` — normalized-XML identity, old-to-new format mapping, rewritten `styles.xml`.
+- `src/RelaxExcel.Excel/Optimization/ExcelStyleOptimizer.cs` — package rewrite into a temporary file, verification, and atomic publication.
+- `src/RelaxExcel.Excel/Batch/ExcelBatch.cs` — recursive workbook discovery and per-file batch execution with failure continuation.
+- `src/RelaxExcel.Excel/Analysis/StyleSheetDocument.cs` / `ColorResolution.cs` — resolved font/fill/border/alignment/number-format previews, including theme, indexed and tinted colors.
+- `src/RelaxExcel.App/Views/ExcelToolView.axaml` + `MainWindow.ExcelTool.cs` — workbook picker, worksheet style gallery, before/after effect and verified-result card.
+- `src/RelaxExcel.App/Views/ExcelBatchView.axaml` + `MainWindow.ExcelBatch.cs` — folder batch page with per-file status/progress.
+- `tools/RelaxExcel.ExcelTool` — CLI wrapper over the same public API, including folder batch.
 
 Safety model: source workbooks are never modified. Merge exact font/fill/border/custom-numFmt definitions only after the conservative package/reference audit; remap base/cell XFs and deduplicate again. Optional GC traces worksheet cell/row/column and named-style roots, preserving default/reserved entries; unknown parts/extensions skip the added stages with an explicit reason. Never delete named styles/dxfs/tableStyles. Patch original style XML lexical spans, preserve other package parts, compare resolved retained cell/named-style definitions and SHA-256 of unchanged parts before publication. See `docs/excel-style-optimizer.md` for the supported graph and opt-in behavior.
 

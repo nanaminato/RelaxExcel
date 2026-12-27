@@ -35,9 +35,9 @@ The fixture is generated entirely by `tools/generate-destructive-style-benchmark
 python tools/generate-destructive-style-benchmark.py --output synthetic.xlsx
 # SDK 10.0.300 as pinned in global.json
 # Use a NEW path each time; keep the original.
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- analyze synthetic.xlsx --destructive-styles --json
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- optimize synthetic.xlsx --output destructive.xlsx --destructive-styles --json
-dotnet run --project tools/RelaxCat.ExcelTool -c Release -- optimize destructive.xlsx --output second.xlsx --destructive-styles --json
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- analyze synthetic.xlsx --destructive-styles --json
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- optimize synthetic.xlsx --output destructive.xlsx --destructive-styles --json
+dotnet run --project tools/RelaxExcel.ExcelTool -c Release -- optimize destructive.xlsx --output second.xlsx --destructive-styles --json
 ```
 
 Fixture: 48,846 named identities, 48,846 bases and 48,846 cell XFs in 24 direct-format families; 12,000 rows, 59,996 materialized cells, 11,999 formulas with cached values, row/column styles, a merge, conditional formatting, validation, freeze pane, defined name and core metadata.

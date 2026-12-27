@@ -12,10 +12,10 @@ edges = {
     "ExcelTool": {"Excel"},
 }
 for name, expected in edges.items():
-    base = ROOT / ("tools" if name == "ExcelTool" else "src") / f"RelaxCat.{name}"
-    project = ET.parse(base / f"RelaxCat.{name}.csproj")
+    base = ROOT / ("tools" if name == "ExcelTool" else "src") / f"RelaxExcel.{name}"
+    project = ET.parse(base / f"RelaxExcel.{name}.csproj")
     refs = {(base / ref.attrib["Include"]).resolve() for ref in project.iter("ProjectReference")}
-    wanted = {ROOT / "src" / f"RelaxCat.{dep}" / f"RelaxCat.{dep}.csproj" for dep in expected}
+    wanted = {ROOT / "src" / f"RelaxExcel.{dep}" / f"RelaxExcel.{dep}.csproj" for dep in expected}
     if refs != wanted:
         raise SystemExit(f"{name}: expected references {expected}, got {refs}")
     if name not in {"App", "Infrastructure.Windows"}:

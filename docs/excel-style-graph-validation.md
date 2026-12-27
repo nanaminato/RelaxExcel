@@ -7,7 +7,7 @@ The `GraphStyleTests` suite creates synthetic OOXML packages in a per-test tempo
 Run:
 
 ```sh
-dotnet test tests/RelaxCat.Core.Tests/RelaxCat.Core.Tests.csproj --filter FullyQualifiedName~GraphStyleTests
+dotnet test tests/RelaxExcel.Core.Tests/RelaxExcel.Core.Tests.csproj --filter FullyQualifiedName~GraphStyleTests
 ```
 
 ## Coverage
@@ -83,7 +83,7 @@ optional copied-name cleanup.
 For the smallest reviewable output, use the CLI:
 
 ```
-dotnet RelaxCat.ExcelTool.dll extensions workbook.xlsx
+dotnet RelaxExcel.ExcelTool.dll extensions workbook.xlsx
 ```
 
 This command emits only the type diagnostic JSON plus a fixed warning/scope. Errors

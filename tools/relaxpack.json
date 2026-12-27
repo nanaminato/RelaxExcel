@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "product": { "id": "RelaxCat", "name": "RelaxExcel", "version": "0.0.0", "publisher": "nanaminato" },
-  "icon": "relaxcat.ico",
+  "icon": "relaxexcel.ico",
   "scope": "user",
   "registerInstalledApp": true,
   "installedAppIcon": "RelaxExcel.exe",
