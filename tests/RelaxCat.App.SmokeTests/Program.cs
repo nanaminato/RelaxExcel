@@ -124,6 +124,12 @@ void Capture(string file)
     frame.Save("artifacts/" + file, PngBitmapEncoderOptions.Default);
 }
 T Control<T>(string name) where T : Control => window.FindControl<T>(name) ?? throw new Exception("Missing " + name);
+if (args.Contains("--toolbox-only") || args.Contains("--toolbox-live"))
+{
+    ToolboxChecks.Run(window, Click, Capture, Complete, args.Contains("--toolbox-live"));
+    window.Close(); PumpUntil(() => !window.IsVisible);
+    return;
+}
 // Focused entry point for the Excel style tool page; it still generates the same artifacts as the full suite.
 if (args.Contains("--excel-tool-only"))
 {

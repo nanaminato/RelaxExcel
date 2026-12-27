@@ -32,6 +32,7 @@ public sealed partial class MainWindow : Window
         Actions = new(Workspace, new ImageImportService(ImageLoader.ReadMetadata), new ExcelExportService(excel));
         CaptureActions = new(Workspace, Actions);
         InitializeComponent();
+        ToolboxPage.Connect(excel, Actions);
         AddHandler(KeyDownEvent, BackKeyDown, RoutingStrategies.Tunnel);
         SizeChanged += (_, e) =>
         {
@@ -73,6 +74,7 @@ public sealed partial class MainWindow : Window
 
     private void BackClicked(object? sender, RoutedEventArgs e) => Workspace.GoBack();
     private void HomeClicked(object? sender, RoutedEventArgs e) => Workspace.ShowHome();
+    private void ToolboxClicked(object? sender, RoutedEventArgs e) => Workspace.ShowToolbox();
     private void SettingsClicked(object? sender, RoutedEventArgs e) => Workspace.ShowSettings();
     private void ToggleThemeClicked(object? sender, RoutedEventArgs e) => Workspace.ThemeIndex = 1 - Workspace.ThemeIndex;
     private void CancelClicked(object? sender, RoutedEventArgs e) => Workspace.Operations.Cancel();

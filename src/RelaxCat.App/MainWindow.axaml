@@ -49,6 +49,14 @@
               <TextBlock Classes="railLabel" Text="{Binding Text[Workspace]}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
+          <Button x:Name="ToolboxButton" Classes="nav" Classes.active="{Binding ToolboxOpen}" Click="ToolboxClicked"
+                  ToolTip.Tip="{Binding Text[BoxTitle]}" AutomationProperties.Name="{Binding Text[BoxTitle]}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Border Classes="indicator" Width="3" Height="16" CornerRadius="2" />
+              <Path Classes="glyph" Data="M 2,6 L 22,6 22,21 2,21 Z M 8,6 L 8,2 16,2 16,6 M 2,12 L 22,12 M 9,12 L 9,15 15,15 15,12" />
+              <TextBlock Classes="railLabel" Text="{Binding Text[BoxTitle]}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
           <Button x:Name="ExcelToolButton" Classes="nav" Classes.active="{Binding ExcelToolOpen}" Click="ExcelToolClicked"
                   ToolTip.Tip="{Binding Text[ExcelToolNav]}" AutomationProperties.Name="{Binding Text[ExcelToolNav]}">
             <StackPanel Orientation="Horizontal" Spacing="12">
@@ -212,6 +220,7 @@
           </StackPanel>
         </Grid>
         <views:SettingsView x:Name="SettingsPage" IsVisible="{Binding SettingsOpen}" ApplyCaptureRequested="ApplyCaptureRequested" StopCaptureRequested="StopCaptureRequested" />
+        <views:ToolboxView x:Name="ToolboxPage" IsVisible="{Binding ToolboxOpen}" />
         <views:ExcelToolView x:Name="ExcelToolPage" IsVisible="{Binding ExcelToolOpen}"
                              AnalyzeRequested="AnalyzeExcelRequested" OptimizeRequested="OptimizeExcelRequested" />
         <views:ExcelBatchView x:Name="ExcelBatchPage" IsVisible="{Binding ExcelBatchOpen}"

@@ -5,7 +5,7 @@
 | 项目 | 直接引用 | 职责 |
 | --- | --- | --- |
 | RelaxCat.Core | 无 | 图片尺寸与缩放规则、排版、导出协议、拖放路径解析、快捷键解析 |
-| RelaxCat.Excel | 无 | 本地 OOXML 分析、样式优化、验证、输出和批量任务 |
+| RelaxCat.Excel | 无 | 本地 OOXML 分析、样式优化、验证、输出、批量任务、工作簿生成和原图提取 |
 | RelaxCat.Application | Core、Excel | 操作互斥、取消、图片导入和导出、截图生命周期、单文件与批量用例 |
 | RelaxCat.Infrastructure.Windows | Application | Excel COM、Windows 图像元数据、Greenshot、设置文件读写 |
 | RelaxCat.App | Application、Infrastructure.Windows | Avalonia 视图、样式、视图模型、窗口交互、缩略图缓存和依赖组装 |
@@ -17,6 +17,7 @@
 
 - 前台操作从开始解析文件夹至结束导入都持有同一个 OperationCoordinator 操作对象。释放时通知等待者。已结束或已取消的任务不能再更新进度。截图提供程序的启动与停止单独串行，监控导入等待前台空闲。
 - ExcelSession 通过专用 STA 调度器调用 WorkbookManager、WorksheetNormalizer 和 ExcelPictureWriter。取消可以先释放工作台，正在执行的 COM 调用返回后恢复导出。再次导出前检查源文件是否可读。用户可见的工作簿继续交给用户保存。
+- Excel 工具箱在同一 STA 上调用 ExcelSelector，通过 Excel 文档窗口获取工作簿，每次操作重新确认工作簿身份。选择与模板复制独立于图片导出的目标工作簿。工作簿生成器和模板复制共用 WorksheetLayout。离线建表使用列样式和默认行高，整列着色无需逐个写入空单元格。图片提取器按工作表、绘图、媒体的关系读取原图。离线建表和提取都在完成后发布临时输出。
 - Windows Imaging Component 读取原始尺寸与 DPI。每批最多向界面提交 24 条记录。VirtualizingStackPanel 按行创建卡片，同时最多解码两张缩略图。LRU 缓存目标为 64 项，所有正在显示的图片受保护。预览、剪贴板及 Excel 使用原始文件。
 - 优化器逐个处理 ZIP 条目。XmlReader 扫描工作表，按元素序号修补样式引用。需要修改的单张工作表仍会在内存中生成字节及文本副本。验证器比对修改部件的摘要、未修改部件和样式引用。WorkbookPublisher 在目标目录管理临时输出，发布前再次检查取消，移动文件时遵守覆盖选项。提交后取消仅跳过界面预览刷新。
 - 有损清理允许在主分支提供，默认关闭，须主动启用。验证范围见[有损清理说明](destructive-style-cleanup.md)。开发与基准使用合成数据。使用其他样本须由用户明确提供并授权。

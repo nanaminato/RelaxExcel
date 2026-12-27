@@ -1,6 +1,6 @@
 namespace RelaxCat.Application.Operations;
 
-public enum OperationKind { Import, Export, Analyze, Optimize, Scan, Batch, CaptureStartup, CaptureStop }
+public enum OperationKind { Import, Export, Analyze, Optimize, Scan, Batch, CaptureStartup, CaptureStop, Toolbox }
 
 // Owned by one UI synchronization context. A lease spans all phases of a user action.
 public sealed class OperationCoordinator

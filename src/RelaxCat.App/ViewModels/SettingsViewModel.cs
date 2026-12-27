@@ -4,7 +4,7 @@ using RelaxCat.Core.Imaging;
 
 namespace RelaxCat.App.ViewModels;
 
-public sealed class SettingsViewModel : ObservableModel
+public sealed partial class SettingsViewModel : ObservableModel
 {
     private string designWidth = "1920", designHeight = "1080", designScale = "0.5", maximumEnlargement = "1.5";
     private string horizontalGap = "12", verticalGap = "12", rowHeight = "18", columnWidth = "10", templatePath = "", rules = "";

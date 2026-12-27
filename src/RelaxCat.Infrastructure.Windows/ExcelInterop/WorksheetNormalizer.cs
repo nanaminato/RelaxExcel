@@ -15,7 +15,7 @@ internal sealed class WorksheetNormalizer(WorkbookManager books, ExcelStaDispatc
     internal ExcelCellSize PrepareWorksheet(double rowHeight, double columnWidth, bool showGridlines)
     {
         ExcelCellSize size;
-        NormalizePreservingPictures(rowHeight, columnWidth);
+        NormalizePreservingPictures((object)sheet, rowHeight, columnWidth, activeCancellation);
         activeCancellation.ThrowIfCancellationRequested();
         object? cells = null, cell = null;
         try
@@ -54,8 +54,11 @@ internal sealed class WorksheetNormalizer(WorkbookManager books, ExcelStaDispatc
 
     private sealed record PictureGeometry(object Shape, double Left, double Top, double Width, double Height, int Placement, int LockAspectRatio);
 
-    private void NormalizePreservingPictures(double rowHeight, double columnWidth)
+    internal static void NormalizePreservingPictures(object target, double? rowHeight, double? columnWidth,
+        CancellationToken activeCancellation)
     {
+        if (rowHeight == null && columnWidth == null) return;
+        dynamic sheet = target;
         var saved = new List<PictureGeometry>();
         object? shapes = null, rows = null, columns = null;
         var normalized = false;
@@ -79,10 +82,17 @@ internal sealed class WorksheetNormalizer(WorkbookManager books, ExcelStaDispatc
                 finally { Release(shape); }
             }
             activeCancellation.ThrowIfCancellationRequested();
-            rows = sheet.Rows; columns = sheet.Columns;
-            ((dynamic)rows).RowHeight = rowHeight;
+            if (rowHeight.HasValue)
+            {
+                rows = sheet.Rows;
+                ((dynamic)rows).RowHeight = rowHeight.Value;
+            }
             activeCancellation.ThrowIfCancellationRequested();
-            ((dynamic)columns).ColumnWidth = columnWidth;
+            if (columnWidth.HasValue)
+            {
+                columns = sheet.Columns;
+                ((dynamic)columns).ColumnWidth = columnWidth.Value;
+            }
             normalized = true;
         }
         finally

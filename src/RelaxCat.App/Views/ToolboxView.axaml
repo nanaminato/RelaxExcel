@@ -1,0 +1,255 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:RelaxCat.App.ViewModels"
+             x:Class="RelaxCat.App.Views.ToolboxView" x:DataType="models:WorkspaceViewModel" x:CompileBindings="True">
+  <UserControl.Styles>
+    <Style Selector="WrapPanel CheckBox, WrapPanel RadioButton">
+      <Setter Property="Margin" Value="0,0,18,4" />
+    </Style>
+    <Style Selector="WrapPanel Button">
+      <Setter Property="Margin" Value="0,0,6,5" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Padding" Value="18,14" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="5" />
+    </Style>
+  </UserControl.Styles>
+  <Grid Classes="pageBody" RowDefinitions="Auto,Auto,*" RowSpacing="12" IsEnabled="{Binding IsIdle}">
+    <TextBlock Classes="heading" Text="{Binding Text[BoxTitle]}" />
+    <WrapPanel Grid.Row="1" x:Name="Modes">
+      <Button x:Name="Generator" Content="{Binding Text[BoxGenerator]}" Click="ChangeMode" />
+      <Button x:Name="Selector" Content="{Binding Text[BoxSelector]}" Click="ChangeMode" />
+      <Button x:Name="Extractor" Content="{Binding Text[BoxExtractor]}" Click="ChangeMode" />
+    </WrapPanel>
+    <ScrollViewer Grid.Row="2" x:Name="Body" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="12" Margin="0,0,12,8" MaxWidth="940" HorizontalAlignment="Stretch">
+        <Border x:Name="Naming" Classes="panel">
+          <Grid ColumnDefinitions="3*,2*" ColumnSpacing="16">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="section" Text="{Binding Text[BoxRule]}" />
+              <WrapPanel>
+                <Button Content="No.1" Tag="No.{n}" Click="Preset" />
+                <Button Content="1-1-1" Tag="1-1-{n}" Click="Preset" />
+                <Button Content="1-1-1~1-1-2" Tag="1-1-{start}~1-1-{end}" Click="Preset" />
+                <Button Tag="Case_{n:000}" Click="Preset"><TextBlock Text="Case_001" /></Button>
+                <Button Tag="{}{a}-{b}-{c}" Click="Preset"><TextBlock Text="a-b-c" /></Button>
+                <Button Tag="{}{date:yyyy-MM-dd}" Click="Preset"><TextBlock Text="yyyy-MM-dd" /></Button>
+              </WrapPanel>
+              <CheckBox x:Name="Manual" Content="{Binding Text[BoxManual]}" />
+              <TextBox x:Name="ListInput" AcceptsReturn="True" Height="126" IsVisible="{Binding #Manual.IsChecked}" />
+              <StackPanel Spacing="8" IsVisible="{Binding !#Manual.IsChecked}">
+                <TextBox x:Name="Pattern" Text="No.{n}" MaxLength="128" />
+                <Grid x:Name="Levels" ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                  <StackPanel Spacing="5"><TextBlock Text="a" /><TextBox x:Name="InputA" Text="2" /></StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="5"><TextBlock Text="b" /><TextBox x:Name="InputB" Text="3" /></StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="5"><TextBlock Text="c" /><TextBox x:Name="InputC" Text="5" /></StackPanel>
+                </Grid>
+                <Grid x:Name="Dates" ColumnDefinitions="*,*" ColumnSpacing="10">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="field" Text="{Binding Text[BoxStart]}" />
+                    <TextBox x:Name="DateStart" PlaceholderText="yyyy-MM-dd" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="5">
+                    <TextBlock Classes="field" Text="{Binding Text[BoxEnd]}" />
+                    <TextBox x:Name="DateEnd" PlaceholderText="yyyy-MM-dd" />
+                  </StackPanel>
+                </Grid>
+                <StackPanel x:Name="Sequence" Spacing="8">
+                  <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                    <StackPanel Grid.Column="0" Spacing="5">
+                      <TextBlock Classes="field" Text="{Binding Text[BoxStart]}" />
+                      <TextBox x:Name="InputStart" Text="1" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                      <TextBlock Classes="field" Text="{Binding Text[BoxEnd]}" />
+                      <TextBox x:Name="InputEnd" Text="10" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Classes="field" Text="{Binding Text[BoxStep]}" />
+                      <TextBox x:Name="InputStep" Text="1" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="5">
+                      <TextBlock Classes="field" Text="{Binding Text[BoxGroupSize]}" />
+                      <TextBox x:Name="InputGroupSize" Text="1" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Classes="muted" Text="{Binding Text[BoxRuleHint]}" />
+                  <TextBlock Classes="muted" Text="No.{n}  ·  {start}~{end}  ·  {index:000}" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+            <Border Grid.Column="1" Background="{DynamicResource WellBrush}" CornerRadius="6" Padding="14">
+              <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                <TextBlock Classes="section" x:Name="PreviewTitle" TextWrapping="Wrap" />
+                <ScrollViewer Grid.Row="1" MaxHeight="228" HorizontalScrollBarVisibility="Auto">
+                  <SelectableTextBlock x:Name="NamesPreview" LineHeight="23" />
+                </ScrollViewer>
+              </Grid>
+            </Border>
+          </Grid>
+        </Border>
+        <Border x:Name="LayoutPanel" Classes="panel">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="section" Text="{Binding Text[BoxLayout]}" />
+            <Grid ColumnDefinitions="*,*,1.1*" ColumnSpacing="12">
+              <StackPanel Spacing="5">
+                <TextBlock Classes="field" Text="{Binding Text[RowHeight]}" />
+                <TextBox x:Name="GeneratorHeight" Text="{Binding Settings.GeneratorRowHeight, Mode=TwoWay}"
+                         PlaceholderText="{Binding Text[BoxInherit]}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="5">
+                <TextBlock Classes="field" Text="{Binding Text[ColumnWidth]}" />
+                <TextBox x:Name="GeneratorWidth" Text="{Binding Settings.GeneratorColumnWidth, Mode=TwoWay}"
+                         PlaceholderText="{Binding Text[BoxInherit]}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="5">
+                <TextBlock Classes="field" Text="{Binding Text[BoxGridlines]}" />
+                <ComboBox x:Name="GeneratorGridlines" HorizontalAlignment="Stretch"
+                          SelectedIndex="{Binding Settings.GeneratorGridlines, Mode=TwoWay}">
+                  <ComboBoxItem Content="{Binding Text[BoxInherit]}" />
+                  <ComboBoxItem Content="{Binding Text[BoxShow]}" />
+                  <ComboBoxItem Content="{Binding Text[BoxHide]}" />
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="muted" Text="{Binding Text[BoxLayoutHint]}" />
+            <Expander x:Name="ColorOptions" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="{Binding Text[BoxAdvanced]}" VerticalAlignment="Center" />
+                  <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="5" Padding="7,2">
+                    <TextBlock Text="{Binding Settings.GeneratorFills.Length}" />
+                  </Border>
+                </StackPanel>
+              </Expander.Header>
+              <StackPanel Spacing="10">
+                <TextBlock Classes="muted" Text="{Binding Text[BoxFillHint]}" />
+                <ItemsControl x:Name="ColorRules" ItemsSource="{Binding Settings.GeneratorFills}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:ColumnColorRule">
+                      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                        <TextBox Text="{Binding Columns, Mode=TwoWay}" PlaceholderText="A, C:E, 8" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                          <Button Classes="swatch" Background="#FFF2CC" Tag="#FFF2CC" ToolTip.Tip="#FFF2CC" Click="PickColor" />
+                          <Button Classes="swatch" Background="#F8CBAD" Tag="#F8CBAD" ToolTip.Tip="#F8CBAD" Click="PickColor" />
+                          <Button Classes="swatch" Background="#F4B6C2" Tag="#F4B6C2" ToolTip.Tip="#F4B6C2" Click="PickColor" />
+                          <Button Classes="swatch" Background="#C6E0B4" Tag="#C6E0B4" ToolTip.Tip="#C6E0B4" Click="PickColor" />
+                          <Button Classes="swatch" Background="#BDD7EE" Tag="#BDD7EE" ToolTip.Tip="#BDD7EE" Click="PickColor" />
+                          <Button Classes="swatch" Background="#D9D2E9" Tag="#D9D2E9" ToolTip.Tip="#D9D2E9" Click="PickColor" />
+                        </StackPanel>
+                        <Border Grid.Column="2" Background="{Binding Swatch}" Width="18" Height="18" CornerRadius="9" Margin="6,0,0,0"
+                                BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" />
+                        <TextBox Grid.Column="3" Width="98" Text="{Binding Hex, Mode=TwoWay}" PlaceholderText="#RRGGBB" />
+                        <Button Grid.Column="4" Classes="quiet" Content="×" Click="RemoveRule" Padding="8,4"
+                                ToolTip.Tip="{Binding $parent[UserControl].((models:WorkspaceViewModel)DataContext).Text[Remove]}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="AddFill" Content="{Binding Text[BoxAddFill]}" Click="AddRule" />
+              </StackPanel>
+            </Expander>
+            <TextBlock x:Name="LayoutError" TextWrapping="Wrap" IsVisible="False" />
+          </StackPanel>
+        </Border>
+        <CheckBox x:Name="TemplateOption" Content="{Binding Text[BoxUseTemplate]}" />
+        <Border x:Name="LivePanel" Classes="panel">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Classes="section" Text="{Binding Text[BoxLive]}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <Button Grid.Column="1" Content="{Binding Text[BoxRefresh]}" Click="Refresh" />
+            </Grid>
+            <Grid ColumnDefinitions="3*,2*" ColumnSpacing="10">
+              <ComboBox x:Name="Books" HorizontalAlignment="Stretch" PlaceholderText="{Binding Text[BoxBook]}" SelectionChanged="BookChanged" />
+              <ComboBox Grid.Column="1" x:Name="Sheets" HorizontalAlignment="Stretch" PlaceholderText="{Binding Text[WorksheetSection]}" />
+            </Grid>
+            <StackPanel x:Name="TemplateHint" Spacing="6">
+              <TextBlock Classes="muted" Text="{Binding Text[BoxTemplateHint]}" />
+              <TextBlock Text="{}{sheet}   {index}   {total}   {today}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Button x:Name="CreateButton" Classes="primary" Click="Generate" Content="{Binding Text[BoxCreate]}" />
+        <Border x:Name="SelectPanel" Classes="panel">
+          <StackPanel Spacing="10">
+            <WrapPanel>
+              <RadioButton x:Name="ObjectMode" GroupName="Kind" Content="{Binding Text[BoxObjects]}" IsChecked="True" />
+              <RadioButton x:Name="CellMode" GroupName="Kind" Content="{Binding Text[Cells]}" />
+            </WrapPanel>
+            <WrapPanel x:Name="Objects" IsVisible="{Binding #ObjectMode.IsChecked}">
+              <CheckBox Tag="Picture" Content="{Binding Text[BoxPicture]}" IsChecked="True" />
+              <CheckBox Tag="TextBox" Content="{Binding Text[BoxTextBox]}" />
+              <CheckBox Tag="Line" Content="{Binding Text[BoxLine]}" />
+              <CheckBox Tag="AutoShape" Content="{Binding Text[BoxAutoShape]}" />
+              <CheckBox Tag="Chart" Content="{Binding Text[BoxChart]}" />
+              <CheckBox Tag="Group" Content="{Binding Text[BoxGroup]}" />
+              <CheckBox Tag="Control" Content="{Binding Text[BoxControl]}" />
+              <CheckBox Tag="Other" Content="{Binding Text[BoxOther]}" />
+            </WrapPanel>
+            <WrapPanel x:Name="CellsPanel" IsVisible="{Binding #CellMode.IsChecked}">
+              <CheckBox Tag="Text" Content="{Binding Text[BoxText]}" IsChecked="True" />
+              <CheckBox Tag="Number" Content="{Binding Text[BoxNumber]}" />
+              <CheckBox Tag="Boolean" Content="{Binding Text[BoxBoolean]}" />
+              <CheckBox Tag="Error" Content="{Binding Text[BoxError]}" />
+              <CheckBox Tag="Formula" Content="{Binding Text[BoxFormula]}" />
+              <CheckBox Tag="Blank" Content="{Binding Text[BoxBlank]}" />
+              <CheckBox Tag="Note" Content="{Binding Text[BoxNote]}" />
+            </WrapPanel>
+            <TextBlock Classes="field" Text="{Binding Text[BoxRange]}" />
+            <TextBox x:Name="Address" PlaceholderText="A1:F30" />
+            <StackPanel Spacing="5" IsVisible="{Binding #ObjectMode.IsChecked}">
+              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <StackPanel Grid.Column="0" Spacing="5">
+                  <TextBlock Classes="field" Text="{Binding Text[BoxName]}" />
+                  <TextBox x:Name="InputName" Text="" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="5">
+                  <TextBlock Classes="field" Text="{Binding Text[BoxMinWidth]}" />
+                  <TextBox x:Name="InputMinWidth" Text="0" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="5">
+                  <TextBlock Classes="field" Text="{Binding Text[BoxMinHeight]}" />
+                  <TextBox x:Name="InputMinHeight" Text="0" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+            <TextBlock Classes="muted" Text="{Binding Text[BoxScope]}" />
+            <WrapPanel>
+              <Button Content="{Binding Text[BoxCount]}" Click="SelectMatches" />
+              <Button x:Name="SelectButton" Classes="primary" Content="{Binding Text[BoxSelect]}" Click="SelectMatches" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border x:Name="ExtractPanel" Classes="panel">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="section" Text="{Binding Text[BoxSource]}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox x:Name="Source" IsReadOnly="True" PlaceholderText="{Binding Text[WorkbookPathHint]}" />
+              <Button Grid.Column="1" Content="{Binding Text[Browse]}" Click="Inspect" />
+            </Grid>
+            <TextBlock Classes="field" Text="{Binding Text[WorksheetSection]}" />
+            <ComboBox x:Name="PictureSheets" HorizontalAlignment="Stretch" />
+            <TextBlock Classes="muted" Text="{Binding Text[BoxExtractHint]}" />
+            <CheckBox x:Name="ImportExtracted" Content="{Binding Text[BoxImport]}" />
+            <Button x:Name="ExtractButton" Classes="primary" Click="Extract" IsEnabled="False" Content="{Binding Text[BoxExtract]}" />
+          </StackPanel>
+        </Border>
+        <SelectableTextBlock x:Name="Result" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

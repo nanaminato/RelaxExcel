@@ -130,18 +130,20 @@ public sealed partial class WorkspaceViewModel : ObservableModel, IDisposable
     }
     public bool DropActive { get => dropActive; set => Set(ref dropActive, value); }
     public bool IsIdle => !IsBusy;
-    private enum Page { Home, Settings, ExcelTool, ExcelBatch }
+    private enum Page { Home, Settings, ExcelTool, ExcelBatch, Toolbox }
     private Page currentPage;
     private readonly List<Page> history = [];
     public bool SettingsOpen => currentPage == Page.Settings;
     public bool ExcelToolOpen => currentPage == Page.ExcelTool;
     public bool ExcelBatchOpen => currentPage == Page.ExcelBatch;
+    public bool ToolboxOpen => currentPage == Page.Toolbox;
     public bool HomeOpen => currentPage == Page.Home;
     public bool CanGoBack => history.Count > 0;
     public void ShowHome() => Navigate(Page.Home);
     public void ShowSettings() => Navigate(Page.Settings);
     public void ShowExcelTool() => Navigate(Page.ExcelTool);
     public void ShowExcelBatch() => Navigate(Page.ExcelBatch);
+    public void ShowToolbox() => Navigate(Page.Toolbox);
 
     public void GoBack()
     {
@@ -164,6 +166,7 @@ public sealed partial class WorkspaceViewModel : ObservableModel, IDisposable
         Notify(nameof(SettingsOpen));
         Notify(nameof(ExcelToolOpen));
         Notify(nameof(ExcelBatchOpen));
+        Notify(nameof(ToolboxOpen));
         Notify(nameof(CanGoBack));
     }
     public int LanguageIndex
