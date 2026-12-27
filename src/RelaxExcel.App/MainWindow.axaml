@@ -5,10 +5,10 @@
         xmlns:views="using:RelaxExcel.App.Views"
         x:Class="RelaxExcel.App.MainWindow" x:DataType="models:WorkspaceViewModel" x:CompileBindings="True"
         Icon="/Assets/relaxexcel.ico" Title="RelaxExcel" Width="1280" Height="850" MinWidth="640" MinHeight="480"
-        WindowStartupLocation="CenterScreen" KeyDown="WindowKeyDown">
+        WindowStartupLocation="CenterScreen">
   <Grid RowDefinitions="56,*,Auto">
     <!-- Desktop shell. Detailed configuration lives on SettingsView. -->
-    <Border Background="{DynamicResource ShellBrush}" IsEnabled="{Binding !PreviewOpen}">
+    <Border Background="{DynamicResource ShellBrush}">
       <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="10,0,18,0">
         <Button x:Name="BackButton" Classes="quiet" Click="BackClicked" IsEnabled="{Binding CanGoBack}"
                 ToolTip.Tip="{Binding Text[GoBack]}" AutomationProperties.Name="{Binding Text[GoBack]}" Padding="12,8">
@@ -38,7 +38,7 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Background="{DynamicResource ShellBrush}" IsEnabled="{Binding !PreviewOpen}">
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Background="{DynamicResource ShellBrush}">
       <Grid Classes="rail" RowDefinitions="Auto,*,Auto,Auto" Margin="6,6,6,10">
         <StackPanel Spacing="4">
           <Button x:Name="HomeButton" Classes="nav" Classes.active="{Binding HomeOpen}" Click="HomeClicked"
@@ -263,57 +263,6 @@
           <TextBlock Text="{Binding Text[DropHere]}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
           <TextBlock Classes="muted" Text="{Binding Text[DropHint]}" HorizontalAlignment="Center" MaxWidth="420" TextAlignment="Center" TextWrapping="Wrap" />
         </StackPanel>
-      </Border>
-    </Border>
-
-    <!-- In-window lightbox inherits theme/language and leaves the gallery in place. -->
-    <Border x:Name="PreviewOverlay" Grid.RowSpan="3" ZIndex="10" Background="#B3141620" IsVisible="{Binding PreviewOpen}" PointerPressed="PreviewBackdropPressed">
-      <Border Classes="lightbox" Classes.open="{Binding PreviewOpen}" CornerRadius="14" Background="{DynamicResource SurfaceBrush}" BoxShadow="0 18 70 0 #66000000" ClipToBounds="True">
-        <Grid RowDefinitions="Auto,*,Auto">
-          <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="22,14">
-            <Grid ColumnDefinitions="*,Auto,Auto">
-              <StackPanel Spacing="4">
-                <TextBlock Text="{Binding PreviewItem.Name}" TextTrimming="CharacterEllipsis" FontSize="16" FontWeight="SemiBold" />
-                <TextBlock Classes="muted" Text="{Binding PreviewItem.Details}" />
-              </StackPanel>
-              <CheckBox Grid.Column="1" Content="{Binding Text[Include]}" IsChecked="{Binding PreviewItem.IncludeInExport, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" Margin="16,0" />
-              <Button x:Name="ClosePreviewButton" Grid.Column="2" Classes="quiet" Content="✕" FontSize="18" ToolTip.Tip="{Binding Text[Close]}" Click="ClosePreviewClicked" />
-            </Grid>
-          </Border>
-          <Border x:Name="PreviewViewport" Grid.Row="1" Classes="previewArea" Background="{DynamicResource WellBrush}">
-            <Grid x:Name="PreviewCanvas">
-              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                <LayoutTransformControl HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <LayoutTransformControl.LayoutTransform>
-                    <ScaleTransform ScaleX="{Binding PreviewZoom}" ScaleY="{Binding PreviewZoom}" />
-                  </LayoutTransformControl.LayoutTransform>
-                  <Image x:Name="LargePreview" Source="{Binding PreviewBitmap}" Stretch="Uniform"
-                         MaxWidth="{Binding #PreviewCanvas.Bounds.Width}" MaxHeight="{Binding #PreviewCanvas.Bounds.Height}" />
-                </LayoutTransformControl>
-              </ScrollViewer>
-              <TextBlock Text="{Binding Text[Loading]}" IsVisible="{Binding PreviewLoading}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Grid>
-          </Border>
-          <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="18,12">
-            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
-              <Button x:Name="PreviousPreviewButton" Click="PreviousPreviewClicked" IsEnabled="{Binding HasPrevious}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Path Classes="glyph small" Data="{StaticResource IconChevronLeft}" />
-                  <TextBlock Text="{Binding Text[Previous]}" VerticalAlignment="Center" />
-                </StackPanel>
-              </Button>
-              <Button x:Name="NextPreviewButton" Grid.Column="1" Click="NextPreviewClicked" IsEnabled="{Binding HasNext}" Margin="8,0">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding Text[Next]}" VerticalAlignment="Center" />
-                  <Path Classes="glyph small" Data="{StaticResource IconChevronRight}" />
-                </StackPanel>
-              </Button>
-              <Slider x:Name="PreviewZoomSlider" Grid.Column="3" Minimum="0.5" Maximum="3" Value="{Binding PreviewZoom, Mode=TwoWay}" Width="160" Margin="16,0" ToolTip.Tip="{Binding Text[Preview]}" />
-              <Button Grid.Column="4" Classes="quiet" Content="{Binding Text[Fit]}" Click="FitPreviewClicked" />
-              <TextBlock Grid.Row="1" Grid.ColumnSpan="5" Classes="muted pageHint" Text="{Binding Text[PreviewHint]}" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,10,0,0" />
-            </Grid>
-          </Border>
-        </Grid>
       </Border>
     </Border>
   </Grid>

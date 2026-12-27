@@ -12,7 +12,7 @@ public sealed partial class WorkspaceViewModel : ObservableModel, IDisposable
     private bool busy, previewOpen, previewLoading, dropActive;
     private int themeIndex;
     private string message = "";
-    private double progress, previewZoom = 1;
+    private double progress;
     private ImageItem? previewItem;
     private Bitmap? previewBitmap;
     internal OperationCoordinator Operations { get; } = new();
@@ -105,7 +105,16 @@ public sealed partial class WorkspaceViewModel : ObservableModel, IDisposable
         { Message = Text["SettingsSaveError"] + error.Message; }
     }
     private void ItemChanged(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName == nameof(ImageItem.IncludeInExport)) UpdateCounts(); }
-    private void UpdateCounts() { Notify(nameof(Summary)); Notify(nameof(NoImages)); Notify(nameof(CanRemoveAll)); Notify(nameof(CanRemoveExported)); Notify(nameof(HasPrevious)); Notify(nameof(HasNext)); }
+    private void UpdateCounts()
+    {
+        Notify(nameof(Summary)); Notify(nameof(NoImages)); Notify(nameof(CanRemoveAll)); Notify(nameof(CanRemoveExported));
+        UpdatePreviewPosition();
+    }
+
+    private void UpdatePreviewPosition()
+    {
+        Notify(nameof(HasPrevious)); Notify(nameof(HasNext)); Notify(nameof(PreviewPosition));
+    }
     public string Summary => string.Format(Text["Count"], Images.Count, Images.Count(i => i.IncludeInExport));
     public bool NoImages => Images.Count == 0;
     public bool CanRemoveAll => IsIdle && Images.Count > 0;
@@ -147,7 +156,7 @@ public sealed partial class WorkspaceViewModel : ObservableModel, IDisposable
 
     public void GoBack()
     {
-        if (!CanGoBack || PreviewOpen) return;
+        if (!CanGoBack) return;
         var previous = history[^1];
         history.RemoveAt(history.Count - 1);
         Navigate(previous, remember: false);
@@ -207,13 +216,13 @@ public sealed partial class WorkspaceViewModel : ObservableModel, IDisposable
     }
     public string Message { get => message; set => Set(ref message, value); }
     public double Progress { get => progress; set => Set(ref progress, value); }
-    public bool PreviewOpen { get => previewOpen; set => Set(ref previewOpen, value); }
-    public ImageItem? PreviewItem { get => previewItem; set { if (Set(ref previewItem, value)) { Notify(nameof(HasPrevious)); Notify(nameof(HasNext)); } } }
-    public Bitmap? PreviewBitmap { get => previewBitmap; set => Set(ref previewBitmap, value); }
-    public bool PreviewLoading { get => previewLoading; set => Set(ref previewLoading, value); }
+    public bool PreviewOpen { get => previewOpen; private set => Set(ref previewOpen, value); }
+    public ImageItem? PreviewItem { get => previewItem; private set { if (Set(ref previewItem, value)) UpdatePreviewPosition(); } }
+    public Bitmap? PreviewBitmap { get => previewBitmap; private set => Set(ref previewBitmap, value); }
+    public bool PreviewLoading { get => previewLoading; private set => Set(ref previewLoading, value); }
     public bool HasPrevious => PreviewItem is { } item && images.IndexOf(item) > 0;
     public bool HasNext => PreviewItem is { } item && images.IndexOf(item) < Images.Count - 1;
-    public double PreviewZoom { get => previewZoom; set => Set(ref previewZoom, Math.Clamp(value, .5, 3)); }
+    public string PreviewPosition => PreviewItem is { } item ? $"{images.IndexOf(item) + 1} / {images.Count}" : "";
     public ImportedImage[] ExportSelection() => Images.Where(i => i.IncludeInExport).Select(i => i.Image).ToArray();
     internal void MarkExported(IEnumerable<ImportedImage> exported)
     {
@@ -290,7 +299,7 @@ public sealed partial class WorkspaceViewModel : ObservableModel, IDisposable
     {
         previewGeneration++;
         PreviewOpen = false; PreviewLoading = false; PreviewItem = null;
-        var old = PreviewBitmap; PreviewBitmap = null; old?.Dispose();
+        ReleasePreviewBitmap();
     }
     public void Dispose() { FlushSettings(); ClosePreview(); Thumbnails.Dispose(); }
 }

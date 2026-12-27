@@ -104,7 +104,7 @@ Status: Active
 
 Upstream: S-UI-001, S-UI-002, S-UI-003, S-I18N-001, S-IMPORT-001, S-IMPORT-002, S-EXCEL-001
 
-Decision: Declare the application theme resources, main shell/gallery/lightbox, and settings tabs in Avalonia XAML, with C# code-behind for platform interactions and observable models for state. The home page retains design scale and compact layout only. A separate settings view has sizing/rules, Excel layout, appearance/language, and capture/monitoring pages. Theme dictionaries supply light/dark semantic brushes; both themes and live language switching also apply to existing cards and preview. Capture actions stay visible below scrolling details.
+Decision: Declare the application theme resources, main shell, gallery and preview window, and settings tabs in Avalonia XAML, with C# code-behind for platform interactions and observable models for state. The home page retains design scale and compact layout only. A separate settings view has sizing/rules, Excel layout, appearance/language, and capture/monitoring pages. Theme dictionaries supply light/dark semantic brushes; both themes and live language switching also apply to existing cards and preview. Capture actions stay visible below scrolling details.
 
 Reason: Uses Windows 11 Fluent styling with adaptive navigation, page-specific commands, back history and horizontal settings tabs while following the human's explicit XAML, simpler-home and theme requirements. Shared setting bindings avoid duplicate values between home and settings.
 
@@ -128,11 +128,11 @@ Status: Active
 
 Upstream: S-IMPORT-002, S-UI-001, S-UI-003, S-I18N-001
 
-Decision: Open a themed in-window lightbox with dimmed backdrop, fade-in, metadata, shared inclusion checkbox, fit-to-window, zoom/scroll, previous/next controls and arrow/Esc shortcuts. Decode the preview on a worker with a bounded maximum dimension; discard results from an older preview request and release bitmaps on close. These preview-only reductions never alter source pixels or export sizing.
+Decision: Reuse one resizable preview window per workspace. Start maximized, support full screen, and share theme, language, ordering and export selection with the gallery. Fit the image on navigation. Anchor wheel zoom at the pointer and account for monitor scaling at 100%. Serialize background decodes and limit preview resolution to 25,165,824 pixels and a 16,384-pixel long edge. Discard stale results and release the bitmap on close. Source pixels and export sizing are unchanged.
 
 Reason: Provides a focused, responsive preview with predictable navigation and bounded per-image memory, including when users move rapidly between images.
 
-Evidence: `src/RelaxExcel.App/MainWindow.axaml`, `src/RelaxExcel.App/MainWindow.axaml.cs`, `tests/RelaxExcel.App.SmokeTests/Program.cs`.
+Evidence: `src/RelaxExcel.App/Views/PreviewWindow.axaml`, `src/RelaxExcel.App/Views/PreviewWindow.axaml.cs`, `src/RelaxExcel.App/ViewModels/WorkspaceViewModel.Preview.cs`, `tests/RelaxExcel.App.SmokeTests/PreviewChecks.cs`.
 
 ## D-UNITS-002
 

@@ -1,0 +1,80 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:RelaxExcel.App.ViewModels"
+        x:Class="RelaxExcel.App.Views.PreviewWindow" x:DataType="models:WorkspaceViewModel" x:CompileBindings="True"
+        Title="{Binding PreviewItem.Name, StringFormat='{}{0} — RelaxExcel'}" Icon="/Assets/relaxexcel.ico"
+        WindowStartupLocation="CenterOwner" WindowState="Maximized"
+        Width="1200" Height="800" MinWidth="540" MinHeight="340"
+        Background="{DynamicResource WellBrush}" KeyDown="PreviewKeyDown">
+  <Window.Styles>
+    <Style Selector="Button.quiet">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Window.compact Slider#PreviewZoomSlider">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Window.compact TextBlock#PreviewDetails">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="*,Auto">
+    <Grid x:Name="PreviewCanvas" Background="Transparent" ClipToBounds="True" Focusable="True"
+          PointerWheelChanged="WheelZoom" PointerPressed="StartPan" PointerReleased="EndPan"
+          PointerCaptureLost="PanCaptureLost" PointerMoved="MovePan">
+      <Canvas IsHitTestVisible="False">
+        <Image x:Name="LargePreview" Source="{Binding PreviewBitmap}" Stretch="Fill"
+               UseLayoutRounding="False" RenderTransformOrigin="0,0" />
+      </Canvas>
+      <TextBlock Text="{Binding Text[Loading]}" IsVisible="{Binding PreviewLoading}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+    <Border x:Name="PreviewToolbar" Grid.Row="1" Padding="10,5" Background="{DynamicResource SurfaceBrush}"
+            BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button x:Name="PreviousPreviewButton" Classes="quiet" Click="PreviousClicked" IsEnabled="{Binding HasPrevious}"
+                  ToolTip.Tip="{Binding Text[Previous]}" AutomationProperties.Name="{Binding Text[Previous]}">
+            <Path Classes="glyph small" Data="{StaticResource IconChevronLeft}" />
+          </Button>
+          <TextBlock Text="{Binding PreviewPosition}" VerticalAlignment="Center" TextAlignment="Center" MinWidth="44" FontSize="13" />
+          <Button x:Name="NextPreviewButton" Classes="quiet" Click="NextClicked" IsEnabled="{Binding HasNext}"
+                  ToolTip.Tip="{Binding Text[Next]}" AutomationProperties.Name="{Binding Text[Next]}">
+            <Path Classes="glyph small" Data="{StaticResource IconChevronRight}" />
+          </Button>
+        </StackPanel>
+        <TextBlock x:Name="PreviewDetails" Grid.Column="1" Classes="muted" Text="{Binding PreviewItem.Details}"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Text[PreviewHint]}" />
+        <CheckBox Grid.Column="2" x:Name="PreviewInclude" Content="{Binding Text[Include]}"
+                  IsChecked="{Binding PreviewItem.IncludeInExport, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Spacing="3">
+          <Border Width="1" Height="20" Background="{DynamicResource LineBrush}" Margin="2,0,8,0" />
+          <Button x:Name="ZoomOutButton" Classes="quiet" Click="ZoomOutClicked"
+                  ToolTip.Tip="{Binding Text[ZoomOut]}" AutomationProperties.Name="{Binding Text[ZoomOut]}">
+            <Path Classes="glyph" Data="M2,8 L14,8" Stretch="None" />
+          </Button>
+          <Slider x:Name="PreviewZoomSlider" Width="144" Margin="0,-8"
+                  Minimum="-5" Maximum="4" SmallChange="0.125" LargeChange="0.5"
+                  VerticalAlignment="Center" ToolTip.Tip="{Binding Text[PreviewHint]}" AutomationProperties.Name="{Binding Text[Preview]}" />
+          <Button x:Name="ZoomInButton" Classes="quiet" Click="ZoomInClicked"
+                  ToolTip.Tip="{Binding Text[ZoomIn]}" AutomationProperties.Name="{Binding Text[ZoomIn]}">
+            <Path Classes="glyph" Data="M2,8 L14,8 M8,2 L8,14" Stretch="None" />
+          </Button>
+          <Button x:Name="ActualSizeButton" Classes="quiet" Width="66" Click="ActualSizeClicked"
+                  ToolTip.Tip="{Binding Text[ActualSize]}" AutomationProperties.Name="{Binding Text[ActualSize]}" />
+          <Button x:Name="FitPreviewButton" Classes="quiet" Click="FitClicked"
+                  ToolTip.Tip="{Binding Text[Fit]}" AutomationProperties.Name="{Binding Text[Fit]}">
+            <Path Classes="glyph" Data="M1,5 V2 H5 M11,2 H15 V5 M15,11 V14 H11 M5,14 H1 V11 M4,5 H12 V11 H4 Z" />
+          </Button>
+          <Button x:Name="FullScreenButton" Classes="quiet" Click="FullScreenClicked"
+                  ToolTip.Tip="{Binding Text[PreviewFullScreen]}" AutomationProperties.Name="{Binding Text[PreviewFullScreen]}">
+            <Path Classes="glyph" Data="M2,6 V2 H6 M10,2 H14 V6 M14,10 V14 H10 M6,14 H2 V10" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

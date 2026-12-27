@@ -19,7 +19,7 @@ public sealed partial class MainWindow : Window
     internal ExcelBatchActions ExcelBatchActions { get; }
     internal CaptureActions CaptureActions { get; }
     private Bitmap? clipboardBitmap;
-    private Control? previewInvoker;
+    internal Views.PreviewWindow? Preview { get; private set; }
     private bool closed;
 
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
@@ -180,31 +180,24 @@ public sealed partial class MainWindow : Window
     private async void ImagePreviewClicked(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is not ImageItem item) return;
-        previewInvoker = sender as Control;
+        if (Preview is null)
+        {
+            Preview = new Views.PreviewWindow(Workspace);
+            Preview.Closed += (_, _) => Preview = null;
+            Preview.Show(this);
+        }
+        else
+        {
+            if (Preview.WindowState == WindowState.Minimized) Preview.WindowState = WindowState.Maximized;
+            Preview.Activate();
+        }
         await Workspace.ShowPreviewAsync(item);
-        ClosePreviewButton.Focus();
-    }
-    private void ClosePreview()
-    {
-        Workspace.ClosePreview(); previewInvoker?.Focus();
-    }
-    private void ClosePreviewClicked(object? sender, RoutedEventArgs e) => ClosePreview();
-    private void PreviewBackdropPressed(object? sender, PointerPressedEventArgs e) { if (e.Source == PreviewOverlay) ClosePreview(); }
-    private void FitPreviewClicked(object? sender, RoutedEventArgs e) => Workspace.PreviewZoom = 1;
-    private async void PreviousPreviewClicked(object? sender, RoutedEventArgs e) => await Workspace.NavigatePreviewAsync(-1);
-    private async void NextPreviewClicked(object? sender, RoutedEventArgs e) => await Workspace.NavigatePreviewAsync(1);
-    private void BackKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Left || e.KeyModifiers != KeyModifiers.Alt || Workspace.PreviewOpen || !Workspace.CanGoBack) return;
-        Workspace.GoBack();
-        e.Handled = true;
     }
 
-    private async void WindowKeyDown(object? sender, KeyEventArgs e)
+    private void BackKeyDown(object? sender, KeyEventArgs e)
     {
-        if (!Workspace.PreviewOpen) return;
-        if (e.Key == Key.Escape) { e.Handled = true; ClosePreview(); }
-        else if (e.Key is Key.Left or Key.Right && e.Source is not Slider)
-        { e.Handled = true; await Workspace.NavigatePreviewAsync(e.Key == Key.Left ? -1 : 1); }
+        if (e.Key != Key.Left || e.KeyModifiers != KeyModifiers.Alt || !Workspace.CanGoBack) return;
+        Workspace.GoBack();
+        e.Handled = true;
     }
 }

@@ -118,7 +118,6 @@ static string Label(Button button) => button.Content switch
 };
 void Capture(string file)
 {
-    if (window.Workspace.PreviewOpen) { Thread.Sleep(180); }
     Dispatcher.UIThread.RunJobs();
     using var frame = window.CaptureRenderedFrame() ?? throw new Exception("UI did not render");
     frame.Save("artifacts/" + file, PngBitmapEncoderOptions.Default);
@@ -375,22 +374,7 @@ using (var copied = copiedTask.GetAwaiter().GetResult())
 
 var preview = gallery.GetVisualDescendants().OfType<Button>().First(b => b.DataContext == first && b.Content is Border);
 Click(preview); PumpUntil(() => !window.Workspace.PreviewLoading);
-Check(window.Workspace.PreviewOpen && Control<Image>("LargePreview").Source is not null, "Preview did not open");
-Check(!window.Workspace.HasPrevious && window.Workspace.HasNext, "Preview boundaries incorrect");
-window.Width = 640; window.Height = 480; Dispatcher.UIThread.RunJobs();
-Capture("desktop-preview-minimum.png");
-Check(Control<Grid>("PreviewCanvas").Bounds.Height > 240, "Preview image lost its viewport in a short window");
-window.Width = 1280; window.Height = 850; Dispatcher.UIThread.RunJobs();
-Control<Slider>("PreviewZoomSlider").Value = 1.5; Dispatcher.UIThread.RunJobs();
-Check(Math.Abs(window.Workspace.PreviewZoom - 1.5) < .01, "Zoom binding failed"); Capture("desktop-preview-dark.png");
-Click(Control<Button>("NextPreviewButton")); PumpUntil(() => !window.Workspace.PreviewLoading);
-Check(window.Workspace.PreviewItem == window.Workspace.Images[1], "Next preview failed");
-var previewCheckbox = Control<Border>("PreviewOverlay").GetVisualDescendants().OfType<CheckBox>().Single();
-previewCheckbox.IsChecked = false; Dispatcher.UIThread.RunJobs();
-Check(!window.Workspace.Images[1].IncludeInExport && window.Workspace.ExportSelection().Length == paths.Length - 2, "Preview checkbox did not update export selection");
-window.Workspace.ThemeIndex = 1; Dispatcher.UIThread.RunJobs(); Capture("desktop-preview-light.png");
-window.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape }); Dispatcher.UIThread.RunJobs();
-Check(!window.Workspace.PreviewOpen && window.Workspace.PreviewBitmap is null, "Esc did not close/release preview");
+PreviewChecks.Run(window, preview, Click, PumpUntil);
 
 var last = window.Workspace.Images[^1];
 var remove = gallery.GetVisualDescendants().OfType<Button>().First(b => b.DataContext == last && Label(b) == "移除");
