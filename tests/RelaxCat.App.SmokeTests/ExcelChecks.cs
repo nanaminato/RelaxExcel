@@ -27,14 +27,24 @@ internal static class ExcelChecks
             await session.Run(() =>
             {
                 var exporter = new ImageExporter();
-                exporter.Export(new[] { image, image }, options, session, null, default);
+                exporter.Export(new[] { image, image, image }, options with
+                {
+                    Sizing = new SizingOptions(1000, 1000, 1, 1), SpaceSaving = true, AlignToCellEdges = true,
+                    HorizontalGap = .5, VerticalGap = .5, HorizontalGapUnit = GapUnit.Cells, VerticalGapUnit = GapUnit.Cells
+                }, session, null, default);
                 dynamic app = Get(session, "app"); dynamic sheet = Get(session, "sheet"); dynamic book = Get(session, "workbook");
                 object? shapes = null, note = null, cell = null, cells = null, picture = null, otherSheets = null, other = null, otherShapes = null, otherPicture = null;
                 try
                 {
                     app.DisplayAlerts = false;
                     shapes = sheet.Shapes;
-                    Check((int)((dynamic)shapes).Count == 2, "Initial export failed");
+                    Check((int)((dynamic)shapes).Count == 3, "Initial export failed");
+                    // Each picture is 300 x 150 pt. Compare the actual COM positions with Excel's cell origins.
+                    var nextColumn = options.StartColumn + (int)Math.Ceiling(300 / session.CellSize.WidthPoints + .5);
+                    var nextRow = options.StartRow + (int)Math.Ceiling(150 / session.CellSize.HeightPoints + .5);
+                    CheckPictureOrigin(((dynamic)shapes).Item(2), session.GetCellOrigin(options.StartRow, nextColumn));
+                    CheckPictureOrigin(((dynamic)shapes).Item(3), session.GetCellOrigin(nextRow, options.StartColumn));
+                    Console.WriteLine("PASS: live Excel cell edge alignment across columns and rows.");
                     note = ((dynamic)shapes).AddShape(1, 10, 10, 20, 20);
                     cells = sheet.Cells; cell = ((dynamic)cells)[1, 1]; ((dynamic)cell).Value2 = "keep";
                     otherSheets = book.Worksheets; other = ((dynamic)otherSheets).Add(Type.Missing, sheet); otherShapes = ((dynamic)other).Shapes;
@@ -63,5 +73,15 @@ internal static class ExcelChecks
             }).ConfigureAwait(false);
         }
         finally { await session.Run(() => { dynamic? app = Get(session, "app"); if (app is not null) { app.DisplayAlerts = false; app.Quit(); } }).ConfigureAwait(false); }
+    }
+
+    private static void CheckPictureOrigin(object picture, ExcelCellPosition expected)
+    {
+        try
+        {
+            Check(Math.Abs((double)((dynamic)picture).Left - expected.Left) < .1 &&
+                  Math.Abs((double)((dynamic)picture).Top - expected.Top) < .1, "Picture missed the expected cell edge");
+        }
+        finally { Release(picture); }
     }
 }

@@ -99,6 +99,12 @@
                       </ComboBox>
                     </Grid>
                   </StackPanel>
+                  <StackPanel IsVisible="{Binding Settings.UsesCellGaps}" Spacing="4">
+                    <CheckBox x:Name="AlignToCellEdgesOption" IsChecked="{Binding Settings.AlignToCellEdges, Mode=TwoWay}">
+                      <TextBlock Text="{Binding Text[AlignToCellEdges]}" TextWrapping="Wrap" />
+                    </CheckBox>
+                    <TextBlock Classes="muted" Text="{Binding Text[AlignToCellEdgesHint]}" TextWrapping="Wrap" />
+                  </StackPanel>
                   <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
                     <StackPanel Spacing="5">
                       <TextBlock Classes="field" Text="{Binding Text[RowHeight]}" />

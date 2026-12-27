@@ -115,6 +115,8 @@
     "VerticalGap": "垂直间距",
     "Points": "磅（pt）",
     "Cells": "单元格",
+    "AlignToCellEdges": "图片起点对齐单元格边缘",
+    "AlignToCellEdgesHint": "仅在使用单元格间距的方向上，留足间距后向右或向下对齐最近的网格线。",
     "CellGapHint": "单元格单位按实际列宽、行高计算，支持小数。水平间距仅在节省空间排列时生效；修改应用于后续导出。",
     "SelectAllPictures": "导出后选中工作表全部图片",
     "SelectPicturesHint": "成功导出后在 Excel 中选中全部图片，便于统一移动或调整；不改变图片队列的勾选。",

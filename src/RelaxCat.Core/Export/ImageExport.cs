@@ -14,7 +14,8 @@ public sealed record ExportOptions(SizingOptions Sizing, bool SpaceSaving = fals
     double HorizontalGap = 12, double VerticalGap = 12, double RowHeight = 18,
     double ColumnWidth = 10, string? TemplatePath = null,
     GapUnit HorizontalGapUnit = GapUnit.Points, GapUnit VerticalGapUnit = GapUnit.Points,
-    bool SelectAllPicturesAfterExport = false, bool ShowGridlines = true, int StartRow = 1, int StartColumn = 1);
+    bool SelectAllPicturesAfterExport = false, bool ShowGridlines = true, int StartRow = 1, int StartColumn = 1,
+    bool AlignToCellEdges = false);
 
 public interface IExcelTarget
 {
@@ -55,11 +56,13 @@ public sealed class ImageExporter
         cancellationToken.ThrowIfCancellationRequested();
         target.Prepare(options.TemplatePath, options.RowHeight, options.ColumnWidth, options.ShowGridlines);
         var origin = target.GetCellOrigin(options.StartRow, options.StartColumn);
-        var horizontalGap = ResolveGap(options.HorizontalGap, options.HorizontalGapUnit, target.CellSize.WidthPoints);
-        var verticalGap = ResolveGap(options.VerticalGap, options.VerticalGapUnit, target.CellSize.HeightPoints);
+        var cell = target.CellSize;
         var placements = layout.Layout(sizes, layoutOptions with
         {
-            HorizontalGap = horizontalGap, VerticalGap = verticalGap,
+            HorizontalGap = ResolveGap(options.HorizontalGap, options.HorizontalGapUnit, cell.WidthPoints),
+            VerticalGap = ResolveGap(options.VerticalGap, options.VerticalGapUnit, cell.HeightPoints),
+            GridWidth = options.AlignToCellEdges && options.HorizontalGapUnit == GapUnit.Cells ? cell.WidthPoints : null,
+            GridHeight = options.AlignToCellEdges && options.VerticalGapUnit == GapUnit.Cells ? cell.HeightPoints : null,
             StartX = origin.Left,
             StartY = origin.Top
         });

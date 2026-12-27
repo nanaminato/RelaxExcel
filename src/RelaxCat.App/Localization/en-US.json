@@ -115,6 +115,8 @@
     "VerticalGap": "Vertical gap",
     "Points": "Points (pt)",
     "Cells": "Cells",
+    "AlignToCellEdges": "Align picture starts to cell edges",
+    "AlignToCellEdgesHint": "For gaps measured in cells, leave at least the specified gap, then align to the nearest gridline to the right or below.",
     "CellGapHint": "Cell units use actual column widths and row heights; decimals are supported. Horizontal gaps apply only to compact layout. Changes apply to future exports.",
     "SelectAllPictures": "Select all worksheet pictures after export",
     "SelectPicturesHint": "After a successful export, select all pictures in Excel to move or resize them together. Image queue selections are unchanged.",

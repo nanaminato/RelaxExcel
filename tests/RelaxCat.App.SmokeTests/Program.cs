@@ -59,6 +59,7 @@ var settingsStore = new RelaxCat.App.ViewModels.SettingsStore(settingsPath);
 using (var original = new RelaxCat.App.ViewModels.WorkspaceViewModel(settingsStore))
 {
     original.Settings.HorizontalGapUnitIndex = 1; original.Settings.VerticalGapUnitIndex = 1;
+    original.Settings.AlignToCellEdges = true;
     original.Settings.StartRow = "5"; original.Settings.StartColumn = "3";
     original.Settings.SortOrderIndex = 2;
     original.Settings.ShowGridlines = false;
@@ -69,7 +70,8 @@ using (var original = new RelaxCat.App.ViewModels.WorkspaceViewModel(settingsSto
 }
 using (var restored = new RelaxCat.App.ViewModels.WorkspaceViewModel(settingsStore))
 {
-    if (!restored.Settings.AppendOptimizationSuffix || restored.Settings.HorizontalGapUnitIndex != 1 || restored.Settings.VerticalGapUnitIndex != 1 ||
+    if (!restored.Settings.AppendOptimizationSuffix || !restored.Settings.AlignToCellEdges ||
+        restored.Settings.HorizontalGapUnitIndex != 1 || restored.Settings.VerticalGapUnitIndex != 1 ||
         restored.Settings.StartRow != "5" || restored.Settings.StartColumn != "3" || restored.Settings.SortOrderIndex != 2 || restored.Settings.VerticalGap != "3" || restored.Settings.ShowGridlines || restored.ThemeIndex != 1 || restored.LanguageIndex != 1 ||
         restored.Capture.ProviderIndex != 2 || restored.Settings.Rules != "width > 100 => 0.5")
         throw new Exception("Settings did not survive restart");
@@ -168,7 +170,16 @@ ResponsiveChecks.CheckSettings(window, tabs, Capture);
 tabs.SelectedIndex = 1; Dispatcher.UIThread.RunJobs();
 var horizontalUnit = settings.FindControl<ComboBox>("HorizontalGapUnitSelector")!;
 var verticalUnit = settings.FindControl<ComboBox>("VerticalGapUnitSelector")!;
-horizontalUnit.SelectedIndex = 1; verticalUnit.SelectedIndex = 1;
+var cellEdges = settings.FindControl<CheckBox>("AlignToCellEdgesOption")!;
+Check(!cellEdges.IsEffectivelyVisible && cellEdges.IsChecked == false, "Cell alignment should be hidden and off by default");
+horizontalUnit.SelectedIndex = 1; Dispatcher.UIThread.RunJobs();
+Check(cellEdges.IsEffectivelyVisible, "Horizontal cell gaps did not offer alignment");
+cellEdges.IsChecked = true;
+horizontalUnit.SelectedIndex = 0; Dispatcher.UIThread.RunJobs();
+Check(!cellEdges.IsEffectivelyVisible, "Point gaps still offered cell alignment");
+verticalUnit.SelectedIndex = 1; Dispatcher.UIThread.RunJobs();
+Check(cellEdges.IsEffectivelyVisible && cellEdges.IsChecked == true, "Vertical cell gaps lost alignment preference");
+horizontalUnit.SelectedIndex = 1;
 var selectAllPictures = settings.FindControl<CheckBox>("SelectAllPicturesOption")!;
 selectAllPictures.IsChecked = true; Dispatcher.UIThread.RunJobs();
 var gridlines = settings.FindControl<CheckBox>("ShowGridlinesOption")!;
@@ -177,6 +188,7 @@ settings.FindControl<TextBox>("StartRowInput")!.Text = "5";
 settings.FindControl<TextBox>("StartColumnInput")!.Text = "3"; Dispatcher.UIThread.RunJobs();
 var configured = window.Workspace.Settings.CreateOptions(window.Workspace.Text);
 Check(configured.StartRow == 5 && configured.StartColumn == 3, "Start cell did not reach export options");
+Check(configured.AlignToCellEdges, "Cell edge alignment did not reach export options");
 settings.FindControl<TextBox>("StartRowInput")!.Text = "1";
 settings.FindControl<TextBox>("StartColumnInput")!.Text = "1"; Dispatcher.UIThread.RunJobs();
 Check(!configured.ShowGridlines, "Gridline setting did not reach export");

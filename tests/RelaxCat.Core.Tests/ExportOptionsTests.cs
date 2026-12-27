@@ -41,6 +41,59 @@ public class ExportOptionsTests
     }
 
     [Fact]
+    public void Cell_alignment_respects_origin_and_only_snaps_the_cell_axis()
+    {
+        var target = new Target();
+        var options = Options with
+        {
+            AlignToCellEdges = true, SpaceSaving = true, StartRow = 4, StartColumn = 3,
+            HorizontalGap = .5, HorizontalGapUnit = GapUnit.Cells, VerticalGap = 2
+        };
+        var images = new[] { Images[0], Images[1], Images[0] };
+        new ImageExporter().Export(images, options, target, null, default);
+        Assert.Equal(new ImagePlacement(Images[0].Id, 135, 72, 300, 150, 0), target.Placements[0]);
+        Assert.Equal(135 + 5 * 67.5, target.Placements[1].X);
+        Assert.Equal(135, target.Placements[2].X);
+        Assert.Equal(72 + 150 + 2, target.Placements[2].Y);
+
+        new ImageExporter().Export(images, options with
+        {
+            HorizontalGapUnit = GapUnit.Points, VerticalGapUnit = GapUnit.Cells
+        }, target, null, default);
+        Assert.Equal(135 + 300 + .5, target.Placements[1].X);
+        Assert.Equal(72 + 9 * 24, target.Placements[2].Y);
+    }
+
+    [Fact]
+    public void Aligned_horizontal_position_can_force_wrap_before_insertion()
+    {
+        var target = new Target();
+        // 300 + 135 + 300 fits in 750 pt, but the first eligible column starts at 472.5 pt.
+        new ImageExporter().Export(Images, Options with
+        {
+            SpaceSaving = true, AlignToCellEdges = true, HorizontalGap = 2, VerticalGap = 0,
+            HorizontalGapUnit = GapUnit.Cells, VerticalGapUnit = GapUnit.Cells
+        }, target, null, default);
+        Assert.Equal(new ImagePlacement(Images[1].Id, 0, 168, 300, 150, 1), target.Placements[1]);
+    }
+
+    [Theory]
+    [InlineData(192, 0, 144)]
+    [InlineData(208, .5, 168)]
+    [InlineData(200, .5, 168)]
+    public void Vertical_alignment_uses_first_eligible_boundary(int height, double gap, double expected)
+    {
+        var target = new Target();
+        var image = new ImportedImage("a.png", new ImageMetadata(400, height));
+        new ImageExporter().Export(new[] { image, image, image }, Options with
+        {
+            AlignToCellEdges = true, VerticalGap = gap, VerticalGapUnit = GapUnit.Cells
+        }, target, null, default);
+        Assert.Equal(expected, target.Placements[1].Y);
+        Assert.Equal(2 * expected, target.Placements[2].Y);
+    }
+
+    [Fact]
     public void Selection_runs_only_after_all_images_are_inserted_when_enabled()
     {
         var target = new Target();

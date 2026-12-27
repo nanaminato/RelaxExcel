@@ -16,6 +16,7 @@ public sealed class SettingsViewModel : ObservableModel
     private bool appendOptimizationSuffix;
     public bool AppendOptimizationSuffix { get => appendOptimizationSuffix; set => Set(ref appendOptimizationSuffix, value); }
     private bool compact;
+    private bool alignToCellEdges;
     private bool showGridlines = true;
     private bool selectAllPicturesAfterExport;
     private int horizontalGapUnitIndex, verticalGapUnitIndex;
@@ -32,8 +33,19 @@ public sealed class SettingsViewModel : ObservableModel
     public bool ShowGridlines { get => showGridlines; set => Set(ref showGridlines, value); }
     public bool Compact { get => compact; set => Set(ref compact, value); }
     public bool SelectAllPicturesAfterExport { get => selectAllPicturesAfterExport; set => Set(ref selectAllPicturesAfterExport, value); }
-    public int HorizontalGapUnitIndex { get => horizontalGapUnitIndex; set { if (value is 0 or 1) Set(ref horizontalGapUnitIndex, value); } }
-    public int VerticalGapUnitIndex { get => verticalGapUnitIndex; set { if (value is 0 or 1) Set(ref verticalGapUnitIndex, value); } }
+    public bool AlignToCellEdges { get => alignToCellEdges; set => Set(ref alignToCellEdges, value); }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool UsesCellGaps => HorizontalGapUnitIndex == (int)GapUnit.Cells || VerticalGapUnitIndex == (int)GapUnit.Cells;
+    public int HorizontalGapUnitIndex
+    {
+        get => horizontalGapUnitIndex;
+        set { if (value is 0 or 1 && Set(ref horizontalGapUnitIndex, value)) Notify(nameof(UsesCellGaps)); }
+    }
+    public int VerticalGapUnitIndex
+    {
+        get => verticalGapUnitIndex;
+        set { if (value is 0 or 1 && Set(ref verticalGapUnitIndex, value)) Notify(nameof(UsesCellGaps)); }
+    }
 
     public ExportOptions CreateOptions(UiText text)
     {
@@ -48,7 +60,7 @@ public sealed class SettingsViewModel : ObservableModel
             throw new ArgumentException(text["StartCellError"]);
         var sizing = new SizingOptions(Number(DesignWidth), Number(DesignHeight), Number(DesignScale), Number(MaximumEnlargement), Rules);
         var result = new ExportOptions(sizing, Compact, Number(HorizontalGap, true), Number(VerticalGap, true), Number(RowHeight), Number(ColumnWidth), TemplatePath,
-            (GapUnit)HorizontalGapUnitIndex, (GapUnit)VerticalGapUnitIndex, SelectAllPicturesAfterExport, ShowGridlines, row, column);
+            (GapUnit)HorizontalGapUnitIndex, (GapUnit)VerticalGapUnitIndex, SelectAllPicturesAfterExport, ShowGridlines, row, column, AlignToCellEdges);
         if (result.RowHeight > 409 || result.ColumnWidth > 255) throw new ArgumentException(text["ExcelRangeError"]);
         new ScaleRuleEngine().ParseRules(Rules);
         ImageSizing.Calculate(new ImageMetadata(1, 1), sizing);
