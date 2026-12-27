@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
-  "product": { "id": "RelaxCat", "name": "RelaxCat", "version": "0.0.0", "publisher": "nanaminato" },
+  "product": { "id": "RelaxCat", "name": "RelaxExcel", "version": "0.0.0", "publisher": "nanaminato" },
+  "icon": "relaxcat.ico",
   "scope": "user",
   "registerInstalledApp": true,
-  "installedAppIcon": "RelaxCat.App.exe",
-  "launchAfterInstall": "RelaxCat.App.exe",
-  "shortcuts": [{ "name": "RelaxCat", "location": "startMenu", "target": "RelaxCat.App.exe" }],
+  "installedAppIcon": "RelaxExcel.exe",
+  "launchAfterInstall": "RelaxExcel.exe",
+  "shortcuts": [{ "name": "RelaxExcel", "location": "startMenu", "target": "RelaxExcel.exe" }],
   "sources": [{ "directory": "payload" }],
   "compression": "solidBrotli",
   "portableZip": true

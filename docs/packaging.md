@@ -11,18 +11,22 @@ dotnet build src/RelaxPack.Cli -c Release
 ./publish-engine.ps1 -Runtime win-x64
 ```
 
-回到 RelaxCat 根目录运行以下命令。可用 -RelaxPackRoot 或 RELAXPACK_ROOT 指向其他 RelaxPack 源码工作区。
+回到 RelaxExcel 源码根目录运行以下命令。可用 -RelaxPackRoot 或 RELAXPACK_ROOT 指向其他 RelaxPack 源码工作区。
 
 ```powershell
 ./tools/package-win-x64.ps1
 ```
 
-版本优先使用 -Version 指定的 X.Y.Z，其次使用 HEAD 唯一的 vX.Y.Z 标签，最后使用应用项目版本。打包前请核对工作区改动和版本，脚本不会自动递增版本号。
+版本优先使用 -Version 指定的 X.Y.Z。应用项目文件未修改时，优先使用 HEAD 唯一的 vX.Y.Z 标签。没有对应标签或项目文件有本地修改时，使用项目版本。打包前请核对工作区改动和版本，脚本不会自动递增版本号。
+
+RelaxExcel 沿用原产品 ID `RelaxCat`、默认安装目录及设置目录，以兼容已有安装。RelaxPack 按产品 ID 命名输出，脚本校验后将文件改名为 `RelaxExcel-<版本>-Setup.exe` 和 `RelaxExcel-<版本>-portable.zip`，同步更新校验清单。便携版入口为 `RelaxExcel.exe`。
+
+安装向导的 `icon` 和 Windows 已安装应用的 `installedAppIcon` 是两个独立配置。脚本将 `src/RelaxCat.App/Assets/relaxcat.ico` 复制到生成的 `project.json` 旁边，打包后从 Setup 的图标组 1 加载 16 和 48 像素图标进行检查。
 
 每次运行都会在 `artifacts/relaxpack/<构建 ID>` 下生成发布文件和项目清单。只分发脚本最后一行 `Verified packages in` 指向的目录中的安装器、便携 ZIP 和 SHA256SUMS.txt。
 
 - 普通工作区默认输出到本次构建目录下的 `win-x64`。
-- 如果发布的应用继承了 Windows 低完整性标签，脚本会将最终产物直接打包到 `%LOCALAPPDATA%\RelaxCat-Builds\<版本>-<构建 ID>\win-x64`。
+- 如果发布的应用继承了 Windows 低完整性标签，脚本会将最终产物直接打包到 `%LOCALAPPDATA%\RelaxExcel-Builds\<版本>-<构建 ID>\win-x64`。
 - 可用 `-OutputRoot` 指定其他输出根目录。若生成的安装器仍为低完整性，脚本将报错并停止分发验证。
 
 ## 安装时无法创建 RelaxCat.relaxpack-lock

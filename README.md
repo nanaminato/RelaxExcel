@@ -1,4 +1,4 @@
-# RelaxCat
+# RelaxExcel
 
 Windows 截图收集与 Excel 排版工具。支持图片或文件夹拖入、文件夹监控、手动导入，提供图片卡片与放大预览、DPI 感知缩放、有序规则、逐行/节省空间排列，以及 Microsoft Excel COM 导出；可选择捆绑的 Greenshot 截图。另提供完全离线的 Excel 样式分析/去重工具，显示工作表样式与优化前后效果，并输出到新工作簿。界面使用 Avalonia XAML + C#，支持明亮/黑暗主题和简体中文、日本語、English、한국어切换。
 
@@ -6,12 +6,14 @@ Windows 截图收集与 Excel 排版工具。支持图片或文件夹拖入、�
 
 主分支提供默认关闭的**有损实验功能**。历史安装包以对应版本为准。自动化校验通过不等于完成 Microsoft Excel 兼容性验收。
 
+RelaxExcel 原名 RelaxCat。旧版升级继续使用原安装目录和设置。下列 v0.6.0 附件仍使用旧名称和入口 `RelaxCat.App.exe`。
+
 [下载 RelaxCat v0.6.0](https://github.com/nanaminato/relaxcat/releases/tag/v0.6.0) · [查看更新说明](docs/releases/v0.6.0.md) · [全部版本](https://github.com/nanaminato/relaxcat/releases)
 
 当前使用 [RelaxPack 构建](docs/packaging.md)。除非用户明确要求自包含，安装包和便携包均依赖目标机的 [.NET 10 x64 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)，无需单独安装 Desktop Runtime。历史附件可能采用不同格式。
 
-- 安装版 `RelaxCat-<版本>-Setup.exe` 按当前用户安装，并创建开始菜单快捷方式。
-- 便携版 `RelaxCat-<版本>-portable.zip` 请完整解压到独立目录，运行 `RelaxCat.App.exe`。
+- 安装版 `RelaxExcel-<版本>-Setup.exe` 按当前用户安装，并创建开始菜单快捷方式。
+- 便携版 `RelaxExcel-<版本>-portable.zip` 请完整解压到独立目录，运行 `RelaxExcel.exe`。
 
 需要 Windows 10 或更新版本、x64。图片导出、复制工作表模板和内容选择需要本机安装桌面版 Microsoft Excel。普通建表、图片提取、图片导入与预览、离线样式分析和优化均可独立使用。捆绑 Greenshot 另需 .NET Framework 4.8。
 
@@ -45,15 +47,15 @@ Windows 截图收集与 Excel 排版工具。支持图片或文件夹拖入、�
 dotnet run --project src/RelaxCat.App -c Release
 ```
 
-也可启动构建生成的 `src/RelaxCat.App/bin/Release/net10.0-windows/RelaxCat.App.exe`。
+也可启动构建生成的 `src/RelaxCat.App/bin/Release/net10.0-windows/RelaxExcel.exe`。
 
-**在 Rider 中调试 Excel 导出**时，选择 `Debug | Any CPU` 和运行配置 `RelaxCat.App (dotnet)`。它会先构建项目，再从当前构建的输出目录用 `C:\Program Files\dotnet\dotnet.exe` 启动 `RelaxCat.App.dll`。如果本机的 .NET 安装在其他位置，请在运行配置中调整可执行文件路径。
+**在 Rider 中调试**时，选择 `Debug | Any CPU`。默认项目配置通过系统 `dotnet` 启动 `RelaxExcel.dll`，Debug 不生成独立 EXE，避免工作区的低完整性标签阻止 Rider 热重载管道连接。Release 仍生成 `RelaxExcel.exe`。
 
-如果项目目录带有 Windows 低完整性标签，直接运行生成的 exe 可能让 Excel 也以低完整性启动，导致新建工作簿长时间等待或报错。RelaxCat 会在启动 Excel 前提示如何重新运行。也可以在普通 PowerShell 中从仓库根目录运行以下命令，无需管理员权限。
+如果 Rider 仍尝试启动旧 EXE，请重新加载项目，或使用仓库中的 `RelaxExcel (dotnet)` 运行配置。该配置默认使用 `C:\Program Files\dotnet\dotnet.exe`。也可以在普通 PowerShell 中从仓库根目录运行以下命令，无需管理员权限。
 
 ```powershell
 dotnet build src/RelaxCat.App -c Debug
-dotnet ./src/RelaxCat.App/bin/Debug/net10.0-windows/RelaxCat.App.dll
+dotnet ./src/RelaxCat.App/bin/Debug/net10.0-windows/RelaxExcel.dll
 ```
 
 ## 导出图片
@@ -62,7 +64,7 @@ dotnet ./src/RelaxCat.App/bin/Debug/net10.0-windows/RelaxCat.App.dll
 2. 点击缩略图打开放大预览：支持适应窗口、缩放与滚动、上一张/下一张，左右方向键切换，Esc 或点击背景关闭。预览中的勾选框与卡片同步。
 3. 首页提供默认缩放比例、节省空间排列、排序与全部移除。点击左侧「设置」或「详细设置」，在「尺寸与规则」「Excel 排版」「外观与语言」独立设置页面调整其他选项。空模板使用 Excel 默认模板。顶部「切换明暗」也可快速切换主题。
 4. 点击「导出到 Excel」，仅按队列顺序导出已勾选图片。首次创建工作簿，后续复用，导出前清空目标工作表中的全部图片并重新排版（保留单元格内容和非图片图形）；如果已关闭则重新创建。导出前会重新规范工作表行高、列宽，可能影响该工作表的原有内容。
-5. 在 Excel 中自行保存。关闭 RelaxCat 不会强行关闭已导出的工作簿。主题、语言、导出、截图和排序设置会自动保存，重启后恢复；图片队列仍仅保留在当前会话。连续输入会合并保存，关闭时立即保存。设置文件带版本号和备份，主文件损坏时尝试备份，两者都无效时使用默认设置并提示。
+5. 在 Excel 中自行保存。关闭 RelaxExcel 不会强行关闭已导出的工作簿。主题、语言、导出、截图和排序设置会自动保存，重启后恢复；图片队列仍仅保留在当前会话。连续输入会合并保存，关闭时立即保存。设置文件带版本号和备份，主文件损坏时尝试备份，两者都无效时使用默认设置并提示。
 
 ## 工作区整理
 
@@ -75,11 +77,11 @@ dotnet ./src/RelaxCat.App/bin/Debug/net10.0-windows/RelaxCat.App.dll
 
 1. 点击左侧「截图与监控」，选择「Greenshot（随应用捆绑）」或「仅监控文件夹」，指定截图文件夹，然后点击「应用并启动」。默认关闭，不会在未选择时接管系统截图。
 2. Greenshot 模式首次启动会从随应用分发的 ZIP 校验并解压官方便携预发行包，无需另装 Greenshot。当前捆绑版本为 `1.4.371-g78211b16d9`，适用于 Windows 10+ x64，需要 .NET Framework 4.8。来源、校验和及上游许可证位于 `vendor/greenshot/`，发布目录也包含这些文件。
-3. 首次初始化后保留 Greenshot 的独立配置。截图快捷键、输出方式和保存目录请在 Greenshot 自身的设置中调整；RelaxCat 启动集成时读取保存目录。修改保存目录后在 RelaxCat 重新应用集成。
+3. 首次初始化后保留 Greenshot 的独立配置。截图快捷键、输出方式和保存目录请在 Greenshot 自身的设置中调整；RelaxExcel 启动集成时读取保存目录。修改保存目录后在 RelaxExcel 重新应用集成。
 4. 文件夹模式不启动 Greenshot，可配合其他截图软件。只监听指定目录本层的 PNG/JPEG/BMP；启动时已有文件不会批量导入。新建、改写和原子重命名的图片等待稳定且可读取后进入现有队列，默认勾选导出；重复通知不会重复导入，暂时失败会重试。手动导入/Excel 导出忙碌时排队，完成后继续导入。
-5. 修改来源、路径、快捷键后重新点击「应用并启动」。点击「停止监控」或选择「关闭」并应用，会解除监听并停止自有 Greenshot。启动过程中也可点击停止取消启动。关闭 RelaxCat 会先取消当前工作、停止监控、清理自有进程树；截图文件会保留。
+5. 修改来源、路径、快捷键后重新点击「应用并启动」。点击「停止监控」或选择「关闭」并应用，会解除监听并停止自有 Greenshot。启动过程中也可点击停止取消启动。关闭 RelaxExcel 会先取消当前工作、停止监控、清理自有进程树；截图文件会保留。
 
-Greenshot 每个用户会话只允许运行一个实例。如果其他 Greenshot 已运行，RelaxCat 会明确报错，保留其他实例；请手动退出它，或改用仅监控文件夹。Greenshot 意外退出会显示错误并停止监控，可重新应用启动。配置会自动保存。已选择集成时，下次启动 RelaxCat 会自动启动 Greenshot 并监控。
+Greenshot 每个用户会话只允许运行一个实例。如果其他 Greenshot 已运行，RelaxExcel 会明确报错，保留其他实例；请手动退出它，或改用仅监控文件夹。Greenshot 意外退出会显示错误并停止监控，可重新应用启动。配置会自动保存。已选择集成时，下次启动 RelaxExcel 会自动启动 Greenshot 并监控。
 
 图片原始像素不重采样，DPI 使用统一倍率参与尺寸计算，宽高保持源图片比例。重新规范 Excel 行列尺寸时也会保护已有图片的尺寸，并保留随单元格移动和缩放的设置。默认一图一行；节省空间模式按设计宽度换行。
 

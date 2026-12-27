@@ -1,7 +1,7 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="RelaxCat.App (dotnet)" type="DotNetProject" factoryName=".NET Project">
+  <configuration default="false" name="RelaxExcel (dotnet)" type="DotNetProject" factoryName=".NET Project">
     <option name="EXE_PATH" value="C:/Program Files/dotnet/dotnet.exe" />
-    <option name="PROGRAM_PARAMETERS" value="RelaxCat.App.dll" />
+    <option name="PROGRAM_PARAMETERS" value="RelaxExcel.dll" />
     <option name="WORKING_DIRECTORY" value="" />
     <option name="PASS_PARENT_ENVS" value="1" />
     <option name="PROJECT_PATH" value="$PROJECT_DIR$/src/RelaxCat.App/RelaxCat.App.csproj" />

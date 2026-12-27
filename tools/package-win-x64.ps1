@@ -6,11 +6,33 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-# Read only the mandatory integrity label. Get-Acl's default DACL doesn't include it.
+# Check the integrity label and the icon resource used by the RelaxPack wizard.
 if (-not ('RelaxCat.PackageLabel' -as [type])) {
     Add-Type -Namespace RelaxCat -Name PackageLabel -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError=true, CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
 public static extern bool GetFileSecurity(string path, uint info, byte[] descriptor, uint size, out uint needed);
+
+[System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+private static extern System.IntPtr LoadLibraryEx(string path, System.IntPtr file, uint flags);
+[System.Runtime.InteropServices.DllImport("kernel32.dll")]
+private static extern bool FreeLibrary(System.IntPtr module);
+[System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint="LoadImageW")]
+private static extern System.IntPtr LoadImage(System.IntPtr module, System.IntPtr name, uint type, int width, int height, uint flags);
+[System.Runtime.InteropServices.DllImport("user32.dll")]
+private static extern bool DestroyIcon(System.IntPtr icon);
+
+public static void CheckSetupIcon(string path)
+{
+    var module = LoadLibraryEx(path, System.IntPtr.Zero, 2); // LOAD_LIBRARY_AS_DATAFILE
+    if (module == System.IntPtr.Zero) throw new System.IO.IOException("Cannot read Setup resources.");
+    try {
+        foreach (int size in new[] { 16, 48 }) {
+            var icon = LoadImage(module, new System.IntPtr(1), 1, size, size, 0);
+            if (icon == System.IntPtr.Zero) throw new System.IO.InvalidDataException("Missing Setup icon at " + size + " px.");
+            DestroyIcon(icon);
+        }
+    } finally { FreeLibrary(module); }
+}
 '@
 }
 function Test-LowIntegrityLabel([string]$Path) {
@@ -38,7 +60,11 @@ $project = "$root/src/RelaxCat.App/RelaxCat.App.csproj"
 if (!$Version -and (Get-Command git -ErrorAction SilentlyContinue)) {
     $tags = @(git -C $root tag --points-at HEAD 2>$null | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' })
     if ($tags.Count -gt 1) { throw 'Multiple release tags. Specify -Version.' }
-    if ($tags.Count) { $Version = $tags[0].Substring(1) }
+    if ($tags.Count) {
+        # A local version bump can still sit on the previous release tag.
+        $edited = git -C $root diff --name-only HEAD -- src/RelaxCat.App/RelaxCat.App.csproj
+        if (!$edited) { $Version = $tags[0].Substring(1) }
+    }
 }
 if (!$Version) { $Version = ([xml](Get-Content $project -Raw)).Project.PropertyGroup.Version }
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected version X.Y.Z' }
@@ -49,10 +75,11 @@ $payload = "$work/payload"
 dotnet publish $project -c Release -r win-x64 --self-contained false -p:DebugType=None "-p:Version=$Version" -o $payload
 if ($LASTEXITCODE) { throw 'Publish failed' }
 if (Get-ChildItem $payload -Recurse -Filter *.pdb) { throw 'Unexpected debug symbols' }
-$options = (Get-Content "$payload/RelaxCat.App.runtimeconfig.json" -Raw | ConvertFrom-Json).runtimeOptions
+$options = (Get-Content "$payload/RelaxExcel.runtimeconfig.json" -Raw | ConvertFrom-Json).runtimeOptions
 if ($options.framework.name -ne 'Microsoft.NETCore.App' -or $options.framework.version -notlike '10.*' -or
     $options.includedFrameworks -or (Test-Path "$payload/coreclr.dll")) { throw 'Expected framework-dependent .NET 10' }
-foreach ($module in 'App', 'Application', 'Core', 'Excel', 'Infrastructure.Windows') {
+Get-Item -LiteralPath "$payload/RelaxExcel.dll" | Out-Null
+foreach ($module in 'Application', 'Core', 'Excel', 'Infrastructure.Windows') {
     Get-Item -LiteralPath "$payload/RelaxCat.$module.dll" | Out-Null
 }
 $greenshot = "$payload/Providers/Greenshot"
@@ -65,11 +92,13 @@ foreach ($file in Get-ChildItem "$root/src/RelaxCat.App/Localization/*.json") {
 Copy-Item "$root/LICENSE" $payload
 $manifest = Get-Content "$PSScriptRoot/relaxpack.json" -Raw | ConvertFrom-Json
 $manifest.product.version = $Version
+# RelaxPack resolves icon relative to the generated project.json, outside the payload.
+Copy-Item -LiteralPath "$root/src/RelaxCat.App/Assets/relaxcat.ico" -Destination "$work/$($manifest.icon)"
 $manifest | ConvertTo-Json -Depth 10 | Set-Content "$work/project.json"
 # A low-integrity Setup cannot create its transaction lock in LocalAppData\Programs.
 # Compile directly into a fresh directory so Windows applies the destination's label.
-if (!$OutputRoot -and (Test-LowIntegrityLabel "$payload/RelaxCat.App.exe")) {
-    $OutputRoot = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'RelaxCat-Builds'
+if (!$OutputRoot -and (Test-LowIntegrityLabel "$payload/RelaxExcel.exe")) {
+    $OutputRoot = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'RelaxExcel-Builds'
     Write-Host "Low-integrity build directory. Packaging under $OutputRoot"
 }
 $output = if ($OutputRoot) {
@@ -78,11 +107,12 @@ $output = if ($OutputRoot) {
 & $cli compile "$work/project.json" $engine $output
 if ($LASTEXITCODE) { throw 'RelaxPack compile failed' }
 
-$setup = Get-Item "$output/RelaxCat-$Version-Setup.exe"
+$setup = Get-Item "$output/$($manifest.product.id)-$Version-Setup.exe"
+[RelaxCat.PackageLabel]::CheckSetupIcon($setup.FullName)
 if (Test-LowIntegrityLabel $setup.FullName) {
     throw 'Setup has low integrity and cannot install to the user Programs folder. Choose a normal user directory with -OutputRoot.'
 }
-$zip = Get-Item "$output/RelaxCat-$Version-portable.zip"
+$zip = Get-Item "$output/$($manifest.product.id)-$Version-portable.zip"
 $archive = [IO.Compression.ZipFile]::OpenRead($zip.FullName)
 try {
     $files = Get-ChildItem $payload -File -Recurse | ForEach-Object { [IO.Path]::GetRelativePath($payload, $_.FullName).Replace('\','/') }
@@ -102,4 +132,11 @@ foreach ($package in $setup, $zip) {
         throw "Checksum mismatch: $($package.Name)"
     }
 }
+# RelaxPack names files after the stable upgrade ID. Distribute under the display name.
+$published = foreach ($package in $setup, $zip) {
+    $name = $manifest.product.name + $package.Name.Substring($manifest.product.id.Length)
+    $file = Rename-Item -LiteralPath $package.FullName -NewName $name -PassThru
+    "$((Get-FileHash -LiteralPath $file.FullName).Hash) *$name"
+}
+$published | Set-Content -LiteralPath "$output/SHA256SUMS.txt" -Encoding ascii
 Write-Host "Verified packages in $output"

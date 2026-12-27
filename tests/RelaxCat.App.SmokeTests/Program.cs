@@ -42,7 +42,7 @@ if (args.Contains("--excel-low-integrity"))
             model.Text.CurrentCulture = pack.Culture;
             Complete(restricted.Actions.ExportAsync());
             Check(model.CanExport && model.Message == model.Text["ExcelLowIntegrity"] &&
-                  model.Message.Contains("RelaxCat.App (dotnet)", StringComparison.Ordinal),
+                  model.Message.Contains("RelaxExcel (dotnet)", StringComparison.Ordinal),
                 $"Missing low-integrity launch guidance for {pack.Culture}");
         }
     }
@@ -199,7 +199,7 @@ settings.FindControl<TextBox>("StartRowInput")!.Text = "1";
 settings.FindControl<TextBox>("StartColumnInput")!.Text = "1"; Dispatcher.UIThread.RunJobs();
 Check(!configured.ShowGridlines, "Gridline setting did not reach export");
 gridlines.IsChecked = true;
-Check(window.Icon is not null, "Window icon missing");
+Check(window.Title == "RelaxExcel" && window.Icon is not null, "Window name or icon missing");
 Check(configured.HorizontalGapUnit == GapUnit.Cells && configured.VerticalGapUnit == GapUnit.Cells && configured.SelectAllPicturesAfterExport,
     "Export settings did not reach the export options");
 Capture("settings-excel.png");

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -21,6 +22,16 @@ public sealed partial class MainWindow : Window
     private Control? previewInvoker;
     private bool closed;
 
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
+    private static extern bool SystemParametersInfo(uint action, uint param, out int value, uint flags);
+
+    private void UpdateMotionPreference()
+    {
+        const uint getClientAreaAnimation = 0x1042;
+        Classes.Set("motion", OperatingSystem.IsWindows() &&
+            SystemParametersInfo(getClientAreaAnimation, 0, out int enabled, 0) && enabled != 0);
+    }
+
     public MainWindow() : this(null) { }
     internal MainWindow(SettingsStore? store, ExcelSession? excelSession = null)
     {
@@ -32,6 +43,8 @@ public sealed partial class MainWindow : Window
         Actions = new(Workspace, new ImageImportService(ImageLoader.ReadMetadata), new ExcelExportService(excel));
         CaptureActions = new(Workspace, Actions);
         InitializeComponent();
+        UpdateMotionPreference();
+        Activated += (_, _) => UpdateMotionPreference();
         ToolboxPage.Connect(excel, Actions);
         AddHandler(KeyDownEvent, BackKeyDown, RoutingStrategies.Tunnel);
         SizeChanged += (_, e) =>

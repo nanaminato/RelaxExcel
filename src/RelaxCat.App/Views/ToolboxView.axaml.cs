@@ -55,14 +55,20 @@ public partial class ToolboxView : UserControl
 
     private void ChangeMode(object? sender, RoutedEventArgs e)
     {
+        if (sender == current) return;
         current = (Button)sender!;
         ShowMode();
         Body.ScrollToHome();
+        Inputs.ScrollToHome();
+        PreviewScroll.ScrollToHome();
     }
 
     private void ShowMode()
     {
-        foreach (Button button in Modes.Children) button.Classes.Set("primary", button == current);
+        foreach (Button button in Modes.Children) button.Classes.Set("active", button == current);
+        // Give the larger pane to the form, whether it precedes or follows the source.
+        Panes.ColumnDefinitions[0].Width = new(current == Generator ? 3 : 2, GridUnitType.Star);
+        Panes.ColumnDefinitions[1].Width = new(current == Generator ? 2 : 3, GridUnitType.Star);
         Naming.IsVisible = LayoutPanel.IsVisible = CreateButton.IsVisible = current == Generator;
         SelectPanel.IsVisible = current == Selector;
         ExtractPanel.IsVisible = current == Extractor;
@@ -104,6 +110,8 @@ public partial class ToolboxView : UserControl
     private void Preview()
     {
         if (DataContext is not WorkspaceViewModel) return;
+        foreach (Button preset in Presets.Children)
+            preset.Classes.Set("active", Manual.IsChecked != true && Pattern.Text == (string?)preset.Tag);
         Dates.IsVisible = Pattern.Text?.Contains("{date:yyyy-MM-dd}") == true;
         Levels.IsVisible = !Dates.IsVisible && Pattern.Text?.Contains("{a}") == true;
         Sequence.IsVisible = !Dates.IsVisible && !Levels.IsVisible;
@@ -112,6 +120,11 @@ public partial class ToolboxView : UserControl
             var names = Names();
             PreviewTitle.Text = string.Format(Text["BoxPreview"], names.Length);
             NamesPreview.Text = string.Join("\n", names);
+            if (previewRows != names.Length)
+            {
+                RowNumbers.Text = string.Join("\n", Enumerable.Range(1, names.Length));
+                previewRows = names.Length;
+            }
             validNames = true;
         }
         catch (Exception error)
@@ -120,9 +133,13 @@ public partial class ToolboxView : UserControl
             NamesPreview.Text = error.Message;
             validNames = false;
         }
+        NumberGutter.IsVisible = validNames;
+        PreviewPanel.Classes.Set("invalid", !validNames);
+        if (!validNames) PreviewScroll.ScrollToHome();
         ValidateLayout();
     }
 
+    private int previewRows;
     private bool validNames;
     private void ValidateLayout()
     {

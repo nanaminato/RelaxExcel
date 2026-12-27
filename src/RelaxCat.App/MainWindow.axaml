@@ -4,7 +4,7 @@
         xmlns:controls="using:RelaxCat.App.Controls"
         xmlns:views="using:RelaxCat.App.Views"
         x:Class="RelaxCat.App.MainWindow" x:DataType="models:WorkspaceViewModel" x:CompileBindings="True"
-        Icon="/Assets/relaxcat.ico" Title="RelaxCat" Width="1280" Height="850" MinWidth="640" MinHeight="480"
+        Icon="/Assets/relaxcat.ico" Title="RelaxExcel" Width="1280" Height="850" MinWidth="640" MinHeight="480"
         WindowStartupLocation="CenterScreen" KeyDown="WindowKeyDown">
   <Grid RowDefinitions="56,*,Auto">
     <!-- Desktop shell. Detailed configuration lives on SettingsView. -->
@@ -15,11 +15,11 @@
           <Path Classes="glyph" Data="{StaticResource IconChevronLeft}" />
         </Button>
         <Image Grid.Column="1" Source="/Assets/relaxcat.png" Width="26" Height="26" Margin="10,0" />
-        <TextBlock Grid.Column="2" Text="RelaxCat" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="2" Text="{Binding $parent[Window].Title}" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold" />
         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button x:Name="ThemeButton" Classes="quiet" Click="ToggleThemeClicked" Padding="9,7"
                   ToolTip.Tip="{Binding Text[ThemeHint]}" AutomationProperties.Name="{Binding Text[Theme]}">
-            <Path Classes="glyph" Data="{StaticResource IconTheme}" />
+            <Path Classes="glyph" Data="{DynamicResource IconTheme}" />
           </Button>
           <Border Width="1" Height="18" IsVisible="{Binding HomeOpen}" Background="{DynamicResource LineBrush}" Margin="2,0" />
           <Button x:Name="ImportButton" IsVisible="{Binding HomeOpen}" Click="ImportClicked" IsEnabled="{Binding IsIdle}">
@@ -94,15 +94,18 @@
       </Grid>
       <Border Grid.Column="1" Background="{DynamicResource PageBrush}" CornerRadius="8,0,0,0"
               BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,1,0,0">
-        <Grid>
+        <Grid Classes="pages" ClipToBounds="True">
         <Grid x:Name="HomePage" Classes="workspacePage" RowDefinitions="Auto,Auto,*" IsVisible="{Binding HomeOpen}">
           <Grid Classes="workspaceHeader" ColumnDefinitions="*,Auto">
             <StackPanel Spacing="7">
               <TextBlock Classes="heading" Text="{Binding Text[Workspace]}" />
               <TextBlock Classes="muted pageHint" Text="{Binding Text[GalleryHint]}" TextWrapping="Wrap" Margin="0,0,10,0" />
             </StackPanel>
-            <Border Grid.Column="1" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="12,7" VerticalAlignment="Center">
-              <TextBlock x:Name="SummaryLabel" Text="{Binding Summary}" FontSize="12" />
+            <Border Grid.Column="1" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="11,7" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Path Classes="glyph small" Data="{StaticResource IconBatch}" Stroke="{DynamicResource AccentInkBrush}" />
+                <TextBlock x:Name="SummaryLabel" Text="{Binding Summary}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentInkBrush}" />
+              </StackPanel>
             </Border>
           </Grid>
           <Border Grid.Row="1" Classes="quickBar" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8">
@@ -166,8 +169,8 @@
                         <Grid RowDefinitions="Auto,Auto,Auto,Auto">
                           <Button Classes="quiet thumbnail" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                   Click="ImagePreviewClicked" ToolTip.Tip="{Binding Text[Preview]}">
-                            <Border Background="{DynamicResource WellBrush}" Padding="12">
-                              <controls:ThumbnailImage Stretch="Uniform" Opacity="{Binding ThumbnailOpacity}" />
+                            <Border Background="{DynamicResource WellBrush}" Padding="12" ClipToBounds="True">
+                              <controls:ThumbnailImage Classes="thumbnailArt" Stretch="Uniform" Opacity="{Binding ThumbnailOpacity}" />
                             </Border>
                           </Button>
                           <TextBlock Grid.Row="1" Text="{Binding Name}" FontWeight="SemiBold" Margin="14,13,14,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Image.Path}" />
@@ -204,9 +207,20 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <StackPanel Grid.Row="2" Classes="emptyGallery" IsVisible="{Binding NoImages}" HorizontalAlignment="Center" VerticalAlignment="Center">
-            <Border Classes="emptyIcon" Background="{DynamicResource AccentSoftBrush}" Width="72" Height="72" CornerRadius="18" HorizontalAlignment="Center" Margin="0,0,0,4">
-              <Path Data="M 4,4 L 36,4 L 36,32 L 4,32 Z M 4,26 L 15,15 L 23,23 L 29,17 L 36,24 M 26,10 L 29,10"
-                    Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" Width="38" Height="34" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Border Classes="emptyIcon" Width="132" Height="94" HorizontalAlignment="Center" Margin="0,0,0,4">
+              <Grid IsHitTestVisible="False">
+                <Border Width="78" Height="64" Background="{DynamicResource AccentSoftBrush}" CornerRadius="10"
+                        BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" RenderTransform="translate(-17px,0px) rotate(-12deg)" />
+                <Border Width="78" Height="64" Background="{DynamicResource RaisedBrush}" CornerRadius="10"
+                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" RenderTransform="translate(17px,0px) rotate(12deg)" />
+                <Border Width="82" Height="68" Background="{DynamicResource SurfaceBrush}" CornerRadius="10"
+                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" BoxShadow="0 4 12 0 #20000000">
+                  <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="5" Margin="6">
+                    <Path Classes="glyph" Data="{StaticResource IconPicture}" Width="40" Height="34"
+                          Stroke="{DynamicResource AccentInkBrush}" StrokeThickness="2" />
+                  </Border>
+                </Border>
+              </Grid>
             </Border>
             <TextBlock Text="{Binding Text[EmptyTitle]}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" />
             <TextBlock Classes="muted" Text="{Binding Text[EmptyHint]}" TextWrapping="Wrap" MaxWidth="380" TextAlignment="Center" />
