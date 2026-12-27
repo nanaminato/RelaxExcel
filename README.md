@@ -21,23 +21,27 @@ RelaxExcel 原名 RelaxCat。旧版升级继续使用原安装目录和设置。
 
 界面采用 Windows 11 Fluent 风格。窗口变窄时左侧导航自动收为图标，悬停可查看提示。使用左上角返回按钮或 Alt+← 回到上一页。图片导入与导出命令在图片工作台显示，其他页面仍可直接拖入图片或文件夹。
 
-工作台、独立预览窗口和 Excel 排版设置展示新版界面，Excel 优化页面沿用历史截图。截图使用合成样例，计数不代表其他工作簿的优化效果。
+以下截图展示主分支界面，使用合成图片和示例工作簿。优化结果因工作簿而异。
 
 | 图片工作台（浅色） | 图片工作台（深色） |
 | :---: | :---: |
-| ![图片工作台](docs/images/workspace-light.png) | ![深色主题](docs/images/workspace-dark.png) |
+| ![浅色工作台中的图片卡片和导出勾选框](docs/images/workspace-light.png) | ![深色工作台中的图片卡片和导出勾选框](docs/images/workspace-dark.png) |
 
-| 放大预览 | Excel 排版设置 |
+| 独立预览窗口（100%） | 放大查看细节（150%） |
 | :---: | :---: |
-| ![放大预览](docs/images/preview.png) | ![Excel 排版设置](docs/images/settings-excel.png) |
+| ![按原始大小查看图片和底部工具栏](docs/images/preview.png) | ![深色主题下放大并拖动后的图片局部](docs/images/preview-zoom.png) |
 
-| Excel 样式分析 | 优化结果（明亮） | 优化结果（黑暗） |
-| :---: | :---: | :---: |
-| ![Excel 样式分析](docs/images/excel-style-analysis.png) | ![优化结果](docs/images/excel-style-result.png) | ![深色主题](docs/images/excel-style-result-dark.png) |
+| 工作簿生成器 | Excel 排版设置 |
+| :---: | :---: |
+| ![按每组两个编号生成五张工作表并设置整列背景色](docs/images/toolbox-generator.png) | ![设置图片间距、单元格对齐和导出起始位置](docs/images/settings-excel.png) |
 
-| Excel 批量优化 |
-| :---: |
-| ![批量优化](docs/images/excel-batch.png) |
+| Excel 样式分析 | 批量优化 |
+| :---: | :---: |
+| ![工作表样式预览和重复格式统计](docs/images/excel-style-analysis.png) | ![两个子文件夹中六个工作簿的处理结果](docs/images/excel-batch.png) |
+
+| 优化结果（浅色） | 优化结果（深色） |
+| :---: | :---: |
+| ![浅色主题下的格式数量变化和校验结果](docs/images/excel-style-result.png) | ![深色主题下的格式数量变化和校验结果](docs/images/excel-style-result-dark.png) |
 
 ## 从源码运行
 
