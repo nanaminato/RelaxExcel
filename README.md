@@ -6,14 +6,14 @@ Windows 截图收集与 Excel 排版工具。支持图片或文件夹拖入、�
 
 主分支提供默认关闭的**有损实验功能**。历史安装包以对应版本为准。自动化校验通过不等于完成 Microsoft Excel 兼容性验收。
 
-在 [Releases](https://github.com/nanaminato/relaxcat/releases) 查看实际可用的版本、对应源码和验证范围。预发行版仅用于评估，不将旧版本的验证结果套用到新算法。若没有符合需求的附件，请按下文从源码构建。
+[下载 RelaxCat v0.6.0](https://github.com/nanaminato/relaxcat/releases/tag/v0.6.0) · [查看更新说明](docs/releases/v0.6.0.md) · [全部版本](https://github.com/nanaminato/relaxcat/releases)
 
 当前使用 [RelaxPack 构建](docs/packaging.md)。除非用户明确要求自包含，安装包和便携包均依赖目标机的 [.NET 10 x64 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)，无需单独安装 Desktop Runtime。历史附件可能采用不同格式。
 
 - 安装版 `RelaxCat-<版本>-Setup.exe` 按当前用户安装，并创建开始菜单快捷方式。
 - 便携版 `RelaxCat-<版本>-portable.zip` 请完整解压到独立目录，运行 `RelaxCat.App.exe`。
 
-需要 Windows 10 或更新版本、x64。图片导出需要本机安装桌面版 Microsoft Excel；图片导入、预览及离线样式分析/优化不需要 Excel。捆绑 Greenshot 另需 .NET Framework 4.8。
+需要 Windows 10 或更新版本、x64。图片导出、复制工作表模板和内容选择需要本机安装桌面版 Microsoft Excel。普通建表、图片提取、图片导入与预览、离线样式分析和优化均可独立使用。捆绑 Greenshot 另需 .NET Framework 4.8。
 
 ## 界面预览
 
