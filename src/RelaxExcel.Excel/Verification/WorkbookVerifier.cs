@@ -1,7 +1,10 @@
 using System.Globalization;
 using System.Xml.Linq;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Optimization;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Verification;
 
 internal static class WorkbookVerifier
 {

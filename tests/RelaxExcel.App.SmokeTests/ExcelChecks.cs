@@ -1,7 +1,8 @@
 using System.Runtime.InteropServices;
-using RelaxExcel.App;
 using RelaxExcel.Core.Export;
 using RelaxExcel.Core.Imaging;
+
+namespace RelaxExcel.App.SmokeTests;
 
 internal static class ExcelChecks
 {

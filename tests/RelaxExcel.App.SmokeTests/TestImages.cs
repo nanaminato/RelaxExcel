@@ -3,6 +3,8 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 
+namespace RelaxExcel.App.SmokeTests;
+
 internal static class TestImages
 {
     public static string[] Create()

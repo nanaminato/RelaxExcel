@@ -1,6 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
-using RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Batch;
+using RelaxExcel.Excel.Optimization;
+using RelaxExcel.ExcelTool;
 
 return Run(args);
 
@@ -331,23 +334,26 @@ static string Bytes(long value) => value switch
     _ => value.ToString("N0", CultureInfo.InvariantCulture) + " B"
 };
 
-internal sealed class ConsoleBatchProgress : IProgress<ExcelBatchProgress>
+namespace RelaxExcel.ExcelTool
 {
-    public void Report(ExcelBatchProgress value)
+    internal sealed class ConsoleBatchProgress : IProgress<ExcelBatchProgress>
     {
-        if (value.LastResult is not { } result) return;
-        var status = result.Status switch
+        public void Report(ExcelBatchProgress value)
         {
-            ExcelBatchItemStatus.Completed => "ok",
-            ExcelBatchItemStatus.Skipped => "skipped",
-            ExcelBatchItemStatus.Cancelled => "cancelled",
-            _ => "FAILED"
-        };
-        if (result.AdvancedOptimizationSkipReason is { } reason)
-            status += " (component merging/GC skipped: " + reason + ")";
-        if (result.Status == ExcelBatchItemStatus.Completed)
-            Console.WriteLine("  Verification scope: " + result.VerificationScope + "; lossy: " + result.IsLossy);
-        Console.WriteLine($"  [{value.Completed}/{value.Total}] {result.RelativePath}: {status}" +
-                          (result.Error is null ? "" : " - " + result.Error));
+            if (value.LastResult is not { } result) return;
+            var status = result.Status switch
+            {
+                ExcelBatchItemStatus.Completed => "ok",
+                ExcelBatchItemStatus.Skipped => "skipped",
+                ExcelBatchItemStatus.Cancelled => "cancelled",
+                _ => "FAILED"
+            };
+            if (result.AdvancedOptimizationSkipReason is { } reason)
+                status += " (component merging/GC skipped: " + reason + ")";
+            if (result.Status == ExcelBatchItemStatus.Completed)
+                Console.WriteLine("  Verification scope: " + result.VerificationScope + "; lossy: " + result.IsLossy);
+            Console.WriteLine($"  [{value.Completed}/{value.Total}] {result.RelativePath}: {status}" +
+                              (result.Error is null ? "" : " - " + result.Error));
+        }
     }
 }

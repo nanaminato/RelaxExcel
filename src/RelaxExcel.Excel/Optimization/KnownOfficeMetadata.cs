@@ -1,8 +1,10 @@
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Optimization;
 
 /// <summary>
 /// Narrow, shape-checked Office metadata support for explicit destructive cleanup.

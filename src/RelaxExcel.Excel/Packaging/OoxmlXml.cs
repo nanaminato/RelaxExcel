@@ -3,7 +3,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Packaging;
 
 internal static class OoxmlXml
 {

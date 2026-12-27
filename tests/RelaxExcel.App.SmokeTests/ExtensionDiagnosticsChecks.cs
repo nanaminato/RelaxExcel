@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text;
 using RelaxExcel.App.ViewModels;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
 
 namespace RelaxExcel.App.SmokeTests;
 

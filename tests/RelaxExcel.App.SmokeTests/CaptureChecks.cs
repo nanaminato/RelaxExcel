@@ -2,9 +2,10 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using RelaxExcel.App;
-using RelaxExcel.Infrastructure.Windows.Greenshot;
 using RelaxExcel.App.Views;
+using RelaxExcel.Infrastructure.Windows.Greenshot;
+
+namespace RelaxExcel.App.SmokeTests;
 
 internal static class CaptureChecks
 {

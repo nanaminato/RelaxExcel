@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Toolbox;
 using static RelaxExcel.Infrastructure.Windows.ExcelInterop.ComObject;
 
 namespace RelaxExcel.Infrastructure.Windows.ExcelInterop;

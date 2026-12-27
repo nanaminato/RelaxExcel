@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Xml.Linq;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Analysis;
 
 internal readonly record struct RgbColor(byte R, byte G, byte B)
 {

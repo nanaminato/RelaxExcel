@@ -1,5 +1,6 @@
 using System.Text.Json;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
 using Xunit;
 
 namespace RelaxExcel.Core.Tests;

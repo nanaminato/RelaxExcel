@@ -1,4 +1,5 @@
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Batch;
 
 namespace RelaxExcel.App.ViewModels;
 

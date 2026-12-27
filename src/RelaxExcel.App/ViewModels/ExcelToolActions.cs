@@ -1,4 +1,5 @@
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
 
 namespace RelaxExcel.App.ViewModels;
 

@@ -2,7 +2,7 @@ using System.IO.Compression;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Packaging;
 
 /// <summary>Read-only access to an Open Packaging Conventions package (a ZIP of XML parts).</summary>
 internal sealed class OoxmlPackage : IDisposable

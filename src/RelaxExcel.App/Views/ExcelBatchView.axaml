@@ -77,6 +77,8 @@
           </StackPanel>
         </ScrollViewer>
 
+        <!-- Leave Grid.Row and Grid.Column unset so Layout.axaml can move .secondPane
+             from the right of the inputs to below them in narrow windows. -->
         <Border Classes="panel secondPane toolResults" ClipToBounds="True">
           <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="18,14,18,10">

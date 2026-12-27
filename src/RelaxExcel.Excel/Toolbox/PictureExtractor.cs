@@ -1,6 +1,7 @@
 using System.Xml;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Toolbox;
 
 public sealed record PictureSheet(string Name, int Count, int Skipped);
 public sealed record ExtractedPictures(string Directory, string[] Files, int Skipped);

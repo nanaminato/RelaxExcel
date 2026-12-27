@@ -1,8 +1,10 @@
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
-using System.Text.RegularExpressions;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Optimization;
 
 /// <summary>Unmodified ordinary OOXML parts, with explicit namespaces and style consumers.
 /// Never follow external targets. Unknown extensions/consumers remain a package gate.</summary>

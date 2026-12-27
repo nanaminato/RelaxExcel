@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Analysis;
 
 /// <summary>Sharing-oriented allowlisted projection. Never serialize the source analysis directly.</summary>
 public sealed record PrivateStyleDiagnostics(bool LossyMode, bool RemappingBlocked,

@@ -4,8 +4,9 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using RelaxExcel.App;
 using RelaxExcel.App.ViewModels;
+
+namespace RelaxExcel.App.SmokeTests;
 
 internal static class PreviewChecks
 {

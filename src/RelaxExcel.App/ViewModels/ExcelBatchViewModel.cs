@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using Avalonia.Media;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Batch;
 
 namespace RelaxExcel.App.ViewModels;
 

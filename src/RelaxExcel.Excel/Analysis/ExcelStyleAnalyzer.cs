@@ -1,6 +1,7 @@
-using System.Xml.Linq;
+using RelaxExcel.Excel.Optimization;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Analysis;
 
 /// <summary>Read-only analysis of an Excel OOXML workbook's style table and worksheet style usage.</summary>
 public sealed class ExcelStyleAnalyzer

@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using RelaxExcel.App;
 using RelaxExcel.App.ViewModels;
+using RelaxExcel.Excel.Analysis;
 
 namespace RelaxExcel.App.SmokeTests;
 

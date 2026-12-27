@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Optimization;
 
 /// <summary>Builds the old-to-new cell format mapping and the rewritten styles.xml in memory.</summary>
 internal sealed class StyleDeduplicationPlan

@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Xml;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Analysis;
 
 /// <summary>Local type metadata only. URI and XML names can still contain private custom information.</summary>
 public sealed record ExtensionTypeEntry(string Kind, string Name, int Count);

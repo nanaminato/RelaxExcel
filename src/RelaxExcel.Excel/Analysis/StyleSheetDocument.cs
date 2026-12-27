@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Xml.Linq;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Analysis;
 
 /// <summary>
 /// Parsed xl/styles.xml plus the workbook theme. Resolves cell formats into previewable

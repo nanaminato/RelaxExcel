@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Xml.Linq;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Toolbox;
 using Xunit;
 
 namespace RelaxExcel.Core.Tests;

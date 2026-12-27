@@ -3,7 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using RelaxExcel.App.ViewModels;
-using RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Toolbox;
 
 namespace RelaxExcel.App.Views;
 
@@ -60,7 +61,7 @@ public partial class ToolboxView : UserControl
 
     private void ChangeMode(object? sender, RoutedEventArgs e)
     {
-        if (sender == current) return;
+        if (Equals(sender, current)) return;
         current = (Button)sender!;
         ShowMode();
         Body.ScrollToHome();
@@ -257,7 +258,7 @@ public partial class ToolboxView : UserControl
         if (kinds == 0) return Text["BoxPickTypes"];
         var filter = new SelectionFilter(kinds, Address.Text?.Trim() ?? "", shapes ? InputName.Text ?? "" : "",
             shapes ? Number(InputMinWidth) : 0, shapes ? Number(InputMinHeight) : 0);
-        bool select = sender == SelectButton;
+        bool select = Equals(sender, SelectButton);
         long count = 0;
         await excel.Run(() => count = ExcelSelector.Match(book, sheet, filter, select, operation.Token), operation.Token);
         return string.Format(Text[select ? "BoxSelected" : "BoxMatched"], count);

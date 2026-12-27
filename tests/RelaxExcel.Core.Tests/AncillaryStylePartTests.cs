@@ -1,6 +1,8 @@
 using System.Text;
 using System.Xml.Linq;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Optimization;
 
 namespace RelaxExcel.Core.Tests;
 

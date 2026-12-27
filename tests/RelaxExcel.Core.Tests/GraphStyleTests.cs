@@ -2,6 +2,8 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Optimization;
 using Xunit;
 using Xunit.Abstractions;
 

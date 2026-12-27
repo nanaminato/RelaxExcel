@@ -1,4 +1,4 @@
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Analysis;
 
 public enum PreviewHorizontalAlignment { General, Left, Center, Right, Fill, Justify, CenterContinuous, Distributed }
 

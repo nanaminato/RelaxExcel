@@ -1,6 +1,8 @@
 using System.Xml;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Optimization;
 
 /// <summary>Conservative closed-world gate for table GC/component index changes.</summary>
 internal sealed record StyleOptimizationContext(HashSet<int> CellReferences, string? SkipReason)

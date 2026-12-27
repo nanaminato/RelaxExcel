@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Analysis;
 
 [JsonConverter(typeof(JsonStringEnumConverter<UnsupportedPartKind>))]
 public enum UnsupportedPartKind

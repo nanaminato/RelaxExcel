@@ -1,7 +1,9 @@
 using System.Text;
 using System.Xml.Linq;
+using RelaxExcel.Excel.Optimization;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Analysis;
 
 internal static class StyleDiagnostics
 {

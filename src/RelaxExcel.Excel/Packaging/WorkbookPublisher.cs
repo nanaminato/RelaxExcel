@@ -1,4 +1,4 @@
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Packaging;
 
 internal sealed class OutputAlreadyExistsException(string path, IOException cause)
     : IOException($"Output already exists: {path}", cause);

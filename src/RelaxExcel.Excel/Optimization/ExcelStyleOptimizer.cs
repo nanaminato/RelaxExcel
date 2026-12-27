@@ -1,6 +1,8 @@
-using System.Globalization;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Packaging;
+using RelaxExcel.Excel.Verification;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Optimization;
 
 /// <summary>
 /// Rewrites only the parts needed to merge provably identical cell formats. Every other

@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Packaging;
 
 /// <summary>Edits lexical XML spans so retained formats and surrounding bytes never get serialized.</summary>
 internal static class CellXfsByteRewriter

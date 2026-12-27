@@ -2,8 +2,9 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using RelaxExcel.App;
 using RelaxExcel.App.Controls;
+
+namespace RelaxExcel.App.SmokeTests;
 
 internal static class GalleryChecks
 {

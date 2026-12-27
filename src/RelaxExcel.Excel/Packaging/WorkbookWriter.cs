@@ -2,8 +2,10 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Xml;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Optimization;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Packaging;
 
 internal static class WorkbookWriter
 {

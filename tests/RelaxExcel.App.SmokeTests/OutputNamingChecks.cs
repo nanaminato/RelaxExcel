@@ -1,6 +1,7 @@
 using System.Text.Json;
 using RelaxExcel.App.ViewModels;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Batch;
 
 namespace RelaxExcel.App.SmokeTests;
 

@@ -490,13 +490,16 @@ static void CheckThrows(Action action)
     try { action(); } catch (RelaxExcel.Core.Imaging.ScaleRuleException) { return; }
     throw new Exception("Invalid rules were accepted");
 }
-internal sealed class RecordingTarget : IExcelTarget
+namespace RelaxExcel.App.SmokeTests
 {
-    public List<string> Paths { get; } = new();
+    internal sealed class RecordingTarget : IExcelTarget
+    {
+        public List<string> Paths { get; } = new();
 
-    public ExcelCellSize CellSize => new(60, 18);
-    public void SelectAllPictures() { }
-    public void Prepare(string? templatePath, double rowHeight, double columnWidth, bool showGridlines = true) { }
-    public void ClearPictures() { }
-    public void Insert(string path, ImagePlacement points) => Paths.Add(path);
+        public ExcelCellSize CellSize => new(60, 18);
+        public void SelectAllPictures() { }
+        public void Prepare(string? templatePath, double rowHeight, double columnWidth, bool showGridlines = true) { }
+        public void ClearPictures() { }
+        public void Insert(string path, ImagePlacement points) => Paths.Add(path);
+    }
 }

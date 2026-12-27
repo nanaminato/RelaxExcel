@@ -1,4 +1,8 @@
-namespace RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Optimization;
+using RelaxExcel.Excel.Packaging;
+
+namespace RelaxExcel.Excel.Batch;
 
 public sealed record ExcelBatchFile(string Path, string RelativePath, long SizeBytes);
 

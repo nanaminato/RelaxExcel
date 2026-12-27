@@ -2,6 +2,9 @@ using System.IO.Compression;
 using System.Xml.Linq;
 using RelaxExcel.App.ViewModels;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Batch;
+using RelaxExcel.Excel.Optimization;
 
 namespace RelaxExcel.App.SmokeTests;
 

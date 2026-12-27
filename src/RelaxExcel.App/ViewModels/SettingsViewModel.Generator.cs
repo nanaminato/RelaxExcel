@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using Avalonia.Media;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Toolbox;
 
 namespace RelaxExcel.App.ViewModels;
 

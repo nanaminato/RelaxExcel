@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Xml.Linq;
+using RelaxExcel.Excel.Analysis;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Optimization;
 
 /// <summary>Exact table merges and optional reachability collection. Every edit has an explicit map.</summary>
 internal sealed class StyleTableOptimizer

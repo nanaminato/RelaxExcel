@@ -5,6 +5,7 @@ using Avalonia.VisualTree;
 using RelaxExcel.App.Views;
 using RelaxExcel.Application.Operations;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Toolbox;
 using RelaxExcel.Infrastructure.Windows.ExcelInterop;
 using static RelaxExcel.Infrastructure.Windows.ExcelInterop.ComObject;
 

@@ -14,8 +14,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <ProjectReference Include="../RelaxExcel.Application/RelaxExcel.Application.csproj" />
     <ProjectReference Include="../RelaxExcel.Infrastructure.Windows/RelaxExcel.Infrastructure.Windows.csproj" />
   </ItemGroup>

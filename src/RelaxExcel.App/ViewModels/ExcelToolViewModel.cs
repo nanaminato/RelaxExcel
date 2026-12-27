@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Layout;
 using Avalonia.Media;
 using RelaxExcel.Excel;
+using RelaxExcel.Excel.Analysis;
 
 namespace RelaxExcel.App.ViewModels;
 

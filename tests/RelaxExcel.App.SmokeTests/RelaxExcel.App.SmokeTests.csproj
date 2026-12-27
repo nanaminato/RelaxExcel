@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia.Headless" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
     <ProjectReference Include="../../src/RelaxExcel.App/RelaxExcel.App.csproj" />
   </ItemGroup>
 </Project>

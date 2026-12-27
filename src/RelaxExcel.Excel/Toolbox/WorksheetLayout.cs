@@ -1,6 +1,7 @@
 using System.Globalization;
+using RelaxExcel.Excel.Packaging;
 
-namespace RelaxExcel.Excel;
+namespace RelaxExcel.Excel.Toolbox;
 
 /// <summary>Null dimensions and visibility leave the Excel or template defaults intact.</summary>
 public sealed class WorksheetLayout
