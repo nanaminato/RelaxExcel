@@ -27,6 +27,8 @@ internal static class ExcelToolChecks
 
         var excelPage = window.FindControl<RelaxExcel.App.Views.ExcelToolView>("ExcelToolPage") ??
                         throw new Exception("Missing Excel tool page");
+        Click(window.FindControl<Button>("ExcelToolButton")!);
+        pumpUntil(() => excelPage.IsVisible && !window.Workspace.HomeOpen);
         var destructiveOption = excelPage.FindControl<CheckBox>("DestructiveStyleCleanupOption")!;
         var destructiveWarning = excelPage.FindControl<TextBlock>("DestructiveStyleCleanupWarning")!;
         Check(destructiveOption.IsChecked == false && !window.Workspace.ExcelTool.OptimizationOptions.DestructiveStyleCleanup &&
@@ -36,8 +38,6 @@ internal static class ExcelToolChecks
         Check(copiedNamesOption.IsChecked == false && !window.Workspace.ExcelTool.RemoveCopiedNamedStyles &&
               !window.Workspace.ExcelTool.OptimizationOptions.RemoveCopiedNamedStyles && !copiedNamesWarning.IsVisible,
             "Copied-name cleanup must be opt-in and default to disabled");
-        Click(window.FindControl<Button>("ExcelToolButton")!);
-        pumpUntil(() => excelPage.IsVisible && !window.Workspace.HomeOpen);
         Check(window.Workspace.ExcelToolOpen && window.Workspace.SettingsOpen == false, "Excel tool navigation did not open its page");
         capture("excel-tool-empty-light.png");
 

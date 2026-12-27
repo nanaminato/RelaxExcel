@@ -11,7 +11,7 @@ public partial class ExcelToolView : UserControl
     public event EventHandler? AnalyzeRequested;
     public event EventHandler? OptimizeRequested;
 
-    public ExcelToolView() => InitializeComponent();
+    public ExcelToolView() => this.OnFirstShow(() => InitializeComponent());
 
     private void AnalyzeClicked(object? sender, RoutedEventArgs e) => AnalyzeRequested?.Invoke(this, EventArgs.Empty);
     private void OptimizeClicked(object? sender, RoutedEventArgs e) => OptimizeRequested?.Invoke(this, EventArgs.Empty);

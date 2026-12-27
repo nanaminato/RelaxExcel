@@ -10,7 +10,7 @@ public partial class ExcelBatchView : UserControl
     public event EventHandler? ScanRequested;
     public event EventHandler? RunRequested;
 
-    public ExcelBatchView() => InitializeComponent();
+    public ExcelBatchView() => this.OnFirstShow(() => InitializeComponent());
 
     private void ScanClicked(object? sender, RoutedEventArgs e) => ScanRequested?.Invoke(this, EventArgs.Empty);
     private void RunClicked(object? sender, RoutedEventArgs e) => RunRequested?.Invoke(this, EventArgs.Empty);

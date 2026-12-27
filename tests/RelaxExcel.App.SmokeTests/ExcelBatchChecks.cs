@@ -27,15 +27,17 @@ internal static class ExcelBatchChecks
         window.Workspace.Settings.AppendOptimizationSuffix = false;
         Dispatcher.UIThread.RunJobs();
         var suffix = page.FindControl<CheckBox>("ExcelBatchSuffixOption")!;
-        var singleSuffix = window.FindControl<RelaxExcel.App.Views.ExcelToolView>("ExcelToolPage")!
-            .FindControl<CheckBox>("ExcelToolSuffixOption")!;
-        Check(suffix.IsChecked == false && singleSuffix.IsChecked == false, "Suffix should default to disabled");
+        Check(suffix.IsChecked == false, "Suffix should default to disabled");
         suffix.IsChecked = true;
         Dispatcher.UIThread.RunJobs();
+        Click(window.FindControl<Button>("ExcelToolButton")!);
+        var singleSuffix = window.FindControl<RelaxExcel.App.Views.ExcelToolView>("ExcelToolPage")!
+            .FindControl<CheckBox>("ExcelToolSuffixOption")!;
         Check(window.Workspace.Settings.AppendOptimizationSuffix && singleSuffix.IsChecked == true,
             "Suffix preference must be shared across single and batch views");
         singleSuffix.IsChecked = false;
-        Dispatcher.UIThread.RunJobs();
+        Click(window.FindControl<Button>("BackButton")!);
+        pumpUntil(() => page.IsVisible && window.Workspace.ExcelBatchOpen);
         Check(suffix.IsChecked == false, "Single-workbook suffix preference must reach the batch view");
         var destructiveOption = page.FindControl<CheckBox>("BatchDestructiveStyleCleanupOption")!;
         var destructiveWarning = page.FindControl<TextBlock>("BatchDestructiveStyleCleanupWarning")!;

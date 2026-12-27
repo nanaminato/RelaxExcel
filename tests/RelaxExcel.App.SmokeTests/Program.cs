@@ -123,6 +123,8 @@ void Capture(string file)
     frame.Save("artifacts/" + file, PngBitmapEncoderOptions.Default);
 }
 T Control<T>(string name) where T : Control => window.FindControl<T>(name) ?? throw new Exception("Missing " + name);
+foreach (var name in new[] { "SettingsPage", "ToolboxPage", "ExcelToolPage", "ExcelBatchPage" })
+    Check(Control<UserControl>(name).Content is null, $"{name} loaded its content before navigation");
 if (args.Contains("--toolbox-only") || args.Contains("--toolbox-live"))
 {
     ToolboxChecks.Run(window, Click, Capture, Complete, args.Contains("--toolbox-live"));
@@ -154,22 +156,27 @@ Capture("desktop-empty-minimum.png");
 window.Width = 1280; window.Height = 850; Dispatcher.UIThread.RunJobs();
 var back = Control<Button>("BackButton");
 Check(!back.IsEnabled, "An empty navigation history allowed back");
-Click(Control<Button>("SettingsButton"));
+Click(Control<Button>("CaptureSettingsButton"));
+var settings = Control<SettingsView>("SettingsPage");
+var settingsContent = settings.Content;
+Check(settingsContent is not null, "Settings did not initialize on first visit");
+var tabs = settings.GetVisualDescendants().OfType<TabControl>().Single();
+Check(tabs.SelectedItem is TabItem { Name: "CaptureTab" }, "First visit through capture shortcut lost the selected tab");
+tabs.SelectedIndex = 0;
 Click(Control<Button>("SettingsButton"));
 Click(Control<Button>("ExcelToolButton"));
 Check(!Control<Button>("ImportButton").IsVisible && !Control<Button>("ExportButton").IsVisible,
     "Workspace commands leaked into the Excel page");
 Click(back);
 Check(window.Workspace.SettingsOpen, "Back skipped the settings page");
+Check(ReferenceEquals(settingsContent, Control<SettingsView>("SettingsPage").Content), "Back rebuilt settings");
 window.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Left, KeyModifiers = KeyModifiers.Alt });
 Dispatcher.UIThread.RunJobs();
 Check(window.Workspace.HomeOpen && !back.IsEnabled && Control<Button>("ImportButton").IsVisible,
     $"Alt+Left: home={window.Workspace.HomeOpen}, back={back.IsEnabled}, import={Control<Button>("ImportButton").IsVisible}");
 Click(Control<Button>("ThemeButton"));
 Click(Control<Button>("SettingsButton"));
-var settings = Control<SettingsView>("SettingsPage");
 Check(settings.IsVisible && !Control<Grid>("HomePage").IsVisible, "Settings did not open as a separate page");
-var tabs = settings.GetVisualDescendants().OfType<TabControl>().Single();
 Capture("settings-sizing.png");
 ResponsiveChecks.CheckSettings(window, tabs, Capture);
 tabs.SelectedIndex = 1; Dispatcher.UIThread.RunJobs();

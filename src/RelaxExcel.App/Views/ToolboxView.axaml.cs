@@ -13,11 +13,13 @@ public partial class ToolboxView : UserControl
     private UiText Text => Model.Text;
     private ExcelSession excel = null!;
     private WorkspaceActions actions = null!;
-    private Button current;
+    private Button current = null!;
     private PictureSheet[] pictures = [];
     private bool FromTemplate => current == Generator && TemplateOption.IsChecked == true;
 
-    public ToolboxView()
+    public ToolboxView() => this.OnFirstShow(InitializePage);
+
+    private void InitializePage()
     {
         InitializeComponent();
         current = Generator;
@@ -28,7 +30,10 @@ public partial class ToolboxView : UserControl
             box.TextChanged += (_, _) => Preview();
         Manual.IsCheckedChanged += (_, _) => Preview();
         TemplateOption.IsCheckedChanged += (_, _) => ShowMode();
-        DataContextChanged += (_, _) =>
+        DataContextChanged += (_, _) => BindWorkspace();
+        BindWorkspace();
+
+        void BindWorkspace()
         {
             if (DataContext is not WorkspaceViewModel model) return;
             model.Settings.PropertyChanged += (_, e) =>
@@ -44,7 +49,7 @@ public partial class ToolboxView : UserControl
             };
             ShowMode();
             Preview();
-        };
+        }
     }
 
     internal void Connect(ExcelSession session, WorkspaceActions workspaceActions)

@@ -9,7 +9,7 @@ public partial class SettingsView : UserControl
 {
     public event EventHandler? ApplyCaptureRequested;
     public event EventHandler? StopCaptureRequested;
-    public SettingsView() => InitializeComponent();
+    public SettingsView() => this.OnFirstShow(() => InitializeComponent());
     public void OpenCapturePage() => CaptureTab.IsSelected = true;
     private void ApplyCaptureClicked(object? sender, RoutedEventArgs e) => ApplyCaptureRequested?.Invoke(this, EventArgs.Empty);
     private void StopCaptureClicked(object? sender, RoutedEventArgs e) => StopCaptureRequested?.Invoke(this, EventArgs.Empty);
