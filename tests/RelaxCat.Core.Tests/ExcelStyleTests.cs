@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
-using RelaxCat.Core.Excel;
+using RelaxCat.Excel;
 using Xunit;
 
 namespace RelaxCat.Core.Tests;

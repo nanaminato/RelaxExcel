@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using System.Text;
-using RelaxCat.App.Models;
-using RelaxCat.Core.Excel;
+using RelaxCat.App.ViewModels;
+using RelaxCat.Excel;
 
 namespace RelaxCat.App.SmokeTests;
 
@@ -14,7 +14,7 @@ internal static class ExtensionDiagnosticsChecks
         {
             CreateWorkbook(path);
             var text = new UiText();
-            var model = new ExcelToolModel(text) { FilePath = path };
+            var model = new ExcelToolViewModel(text) { FilePath = path };
             var analysis = new ExcelStyleAnalyzer().Analyze(path, options: new ExcelStyleOptimizationOptions(
                 CollectUnusedStyles: true, RemoveCopiedNamedStyles: true));
             model.ApplyAnalysis(analysis);

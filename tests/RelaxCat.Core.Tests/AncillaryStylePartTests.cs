@@ -1,6 +1,6 @@
 using System.Text;
 using System.Xml.Linq;
-using RelaxCat.Core.Excel;
+using RelaxCat.Excel;
 
 namespace RelaxCat.Core.Tests;
 

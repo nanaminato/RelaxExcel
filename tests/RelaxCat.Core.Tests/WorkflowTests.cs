@@ -13,8 +13,8 @@ public class WorkflowTests
     [Fact]
     public void Export_normalizes_before_inserting_and_converts_pixels_to_points()
     {
-        var target = new FakeTarget { NextTop = 200 };
-        new ImageExporter().Export(Images, Options, target, null, default);
+        var target = new FakeTarget();
+        Assert.Equal(Images.Length, new ImageExporter().Export(Images, Options, target, null, default));
         Assert.Equal(new[] { "prepare", "clear", "insert", "insert" }, target.Events);
         Assert.Equal(300, target.Placements[0].Width);
         Assert.Equal(150, target.Placements[0].Height);
@@ -93,7 +93,7 @@ public class WorkflowTests
         public List<string> Events { get; } = new();
         public List<ImagePlacement> Placements { get; } = new();
         public Action? AfterInsert { get; init; }
-        public double NextTop { get; init; }
+
         public ExcelCellSize CellSize { get; init; } = new(60, 18);
         public void SelectAllPictures() => Events.Add("select");
         public void Prepare(string? path, double row, double column, bool showGridlines = true) => Events.Add("prepare");

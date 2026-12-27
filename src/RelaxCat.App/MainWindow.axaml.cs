@@ -4,21 +4,20 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
-using RelaxCat.App.Models;
-using RelaxCat.Core.Export;
-using RelaxCat.Core.Imaging;
-using RelaxCat.Core.Import;
+using RelaxCat.App.ViewModels;
+using RelaxCat.Infrastructure.Windows.Imaging;
 
 namespace RelaxCat.App;
 
 public sealed partial class MainWindow : Window
 {
-    internal WorkspaceModel Workspace { get; }
+    internal WorkspaceViewModel Workspace { get; }
     private readonly ExcelSession excel;
-    private readonly ImageExporter exporter = new();
-    private CancellationTokenSource? operation;
+    internal WorkspaceActions Actions { get; }
+    internal ExcelToolActions ExcelToolActions { get; }
+    internal ExcelBatchActions ExcelBatchActions { get; }
+    internal CaptureActions CaptureActions { get; }
     private Bitmap? clipboardBitmap;
-    private int previewGeneration;
     private Control? previewInvoker;
     private bool closed;
 
@@ -26,7 +25,12 @@ public sealed partial class MainWindow : Window
     internal MainWindow(SettingsStore? store, ExcelSession? excelSession = null)
     {
         excel = excelSession ?? new ExcelSession();
-        Workspace = new WorkspaceModel(store);
+        Workspace = new WorkspaceViewModel(store);
+        var optimization = new WorkbookOptimizationService();
+        ExcelToolActions = new(Workspace, optimization);
+        ExcelBatchActions = new(Workspace, optimization);
+        Actions = new(Workspace, new ImageImportService(ImageLoader.ReadMetadata), new ExcelExportService(excel));
+        CaptureActions = new(Workspace, Actions);
         InitializeComponent();
         AddHandler(KeyDownEvent, BackKeyDown, RoutingStrategies.Tunnel);
         SizeChanged += (_, e) =>
@@ -49,11 +53,11 @@ public sealed partial class MainWindow : Window
         AddHandler(DragDrop.DragLeaveEvent, WindowDragLeave);
         AddHandler(DragDrop.DropEvent, WindowDropped);
         DataContext = Workspace;
-        Opened += async (_, _) => { if (Workspace.Capture.ProviderIndex != 0) await ApplyCaptureAsync(); };
+        Opened += async (_, _) => { if (Workspace.Capture.ProviderIndex != 0) await CaptureActions.ApplyCaptureAsync(); };
         Closing += WindowClosing;
         Closed += (_, _) =>
         {
-            closed = true; previewGeneration++;
+            closed = true; Workspace.Closing = true;
             Workspace.Dispose(); clipboardBitmap?.Dispose();
             excel.Dispose(waitForWorker: !Workspace.ExcelExportPending);
         };
@@ -61,18 +65,17 @@ public sealed partial class MainWindow : Window
 
     private void GallerySizeChanged(object? sender, SizeChangedEventArgs e)
     {
-        if (Gallery.ItemsPanelRoot is not WrapPanel panel || e.NewSize.Width <= 0) return;
-        // Divide the actual viewport (after navigation, padding and scrollbar) into whole cards.
-        var columns = Math.Max(1, Math.Floor(e.NewSize.Width / 264));
-        panel.ItemWidth = Math.Floor(e.NewSize.Width / columns);
-        Gallery.Classes.Set("dense", panel.ItemWidth < 306);
+        if (e.NewSize.Width <= 0) return;
+        var columns = Math.Max(1, (int)(e.NewSize.Width / 264));
+        Workspace.SetGalleryColumns(columns);
+        Gallery.Classes.Set("dense", e.NewSize.Width / columns < 306);
     }
 
     private void BackClicked(object? sender, RoutedEventArgs e) => Workspace.GoBack();
     private void HomeClicked(object? sender, RoutedEventArgs e) => Workspace.ShowHome();
     private void SettingsClicked(object? sender, RoutedEventArgs e) => Workspace.ShowSettings();
     private void ToggleThemeClicked(object? sender, RoutedEventArgs e) => Workspace.ThemeIndex = 1 - Workspace.ThemeIndex;
-    private void CancelClicked(object? sender, RoutedEventArgs e) => operation?.Cancel();
+    private void CancelClicked(object? sender, RoutedEventArgs e) => Workspace.Operations.Cancel();
     private async void ImportClicked(object? sender, RoutedEventArgs e)
     {
         if (Workspace.IsBusy) return;
@@ -86,38 +89,9 @@ public sealed partial class MainWindow : Window
             if (closed || files.Count == 0) return;
             var paths = files.Select(file => file.TryGetLocalPath() ?? throw new IOException(Workspace.Text["LocalOnly"])).ToArray();
             Workspace.ShowHome();
-            await ImportPathsAsync(paths);
+            await Actions.ImportPathsAsync(paths);
         }
         catch (Exception error) { Workspace.Message = Workspace.Text["ImportErrors"] + error.Message; }
-    }
-
-    internal async Task ImportPathsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default)
-    {
-        if (Workspace.IsBusy || closed || paths.Count == 0) return;
-        operation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); var token = operation.Token;
-        Workspace.IsBusy = true; Workspace.Progress = 0;
-        var errors = new List<string>(); var count = 0;
-        try
-        {
-            foreach (var path in paths)
-            {
-                token.ThrowIfCancellationRequested();
-                ImageItem? loaded = null;
-                try
-                {
-                    loaded = await Task.Run(() => LoadImage(path), token);
-                    token.ThrowIfCancellationRequested();
-                    Workspace.AddImage(loaded); loaded = null;
-                }
-                catch (Exception error) when (error is not OperationCanceledException) { errors.Add(Path.GetFileName(path) + ": " + error.Message); }
-                finally { loaded?.Dispose(); }
-                Workspace.Progress = (double)++count / paths.Count;
-                Workspace.Message = Workspace.Text["Importing"] + $" {count}/{paths.Count}";
-            }
-            Workspace.Message = errors.Count == 0 ? Workspace.Text["Imported"] : Workspace.Text["ImportErrors"] + string.Join("; ", errors);
-        }
-        catch (OperationCanceledException) { Workspace.Message = Workspace.Text["ImportCancelled"]; }
-        finally { operation.Dispose(); operation = null; Workspace.IsBusy = false; }
     }
 
     private void WindowDragOver(object? sender, DragEventArgs e)
@@ -135,7 +109,7 @@ public sealed partial class MainWindow : Window
         e.Handled = true;
         e.DragEffects = !closed && Workspace.IsIdle && paths.Count > 0 ? DragDropEffects.Copy : DragDropEffects.None;
         if (closed || paths.Count == 0) return;
-        await DropPathsAsync(paths);
+        await Actions.DropPathsAsync(paths);
     }
     private static List<string> DroppedPaths(DragEventArgs e)
     {
@@ -145,100 +119,9 @@ public sealed partial class MainWindow : Window
         return paths;
     }
 
-    /// <summary>Imports dropped images and the images of dropped folders, subfolders included.</summary>
-    internal async Task DropPathsAsync(IReadOnlyList<string> droppedPaths, CancellationToken cancellationToken = default)
-    {
-        if (closed || droppedPaths.Count == 0) return;
-        if (Workspace.IsBusy) { Workspace.Message = Workspace.Text["DropBusy"]; return; }
-        DropPathResolver.Resolution resolution;
-        try { resolution = await Task.Run(() => DropPathResolver.Resolve(droppedPaths), cancellationToken); }
-        catch (OperationCanceledException) { Workspace.Message = Workspace.Text["ImportCancelled"]; return; }
-        if (resolution.Images.Count == 0)
-        {
-            Workspace.Message = resolution.Issues.Count == 0 ? Workspace.Text["DropNoImages"] : DescribeIssues(resolution.Issues);
-            return;
-        }
-        Workspace.ShowHome();
-        await ImportPathsAsync(resolution.Images, cancellationToken);
-        // Keep the import result, but do not hide folders that could not be read.
-        if (closed || resolution.Issues.Count == 0 || Workspace.Message == Workspace.Text["ImportCancelled"]) return;
-        Workspace.Message += " · " + DescribeIssues(resolution.Issues);
-    }
-    private string DescribeIssues(IReadOnlyList<DropIssue> issues) =>
-        Workspace.Text["DropErrors"] + string.Join("; ", issues.Select(issue =>
-            Workspace.Text[issue.Kind == DropIssueKind.NotFound ? "DropNotFound" : "DropUnreadable"] + " " + issue.Path));
+    private async void ExportClicked(object? sender, RoutedEventArgs e) => await Actions.ExportAsync();
 
-    private ImageItem LoadImage(string path)
-    {
-        ImageMetadata metadata;
-        using (var bitmap = new Bitmap(path))
-            metadata = new ImageMetadata(bitmap.PixelSize.Width, bitmap.PixelSize.Height, bitmap.Dpi.X, bitmap.Dpi.Y);
-        using var stream = File.OpenRead(path);
-        var targetWidth = Math.Max(1, (int)Math.Min(metadata.PixelWidth, Math.Min(480, 300d * metadata.PixelWidth / metadata.PixelHeight)));
-        var thumbnail = Bitmap.DecodeToWidth(stream, targetWidth);
-        return new ImageItem(new ImportedImage(Path.GetFullPath(path), metadata), thumbnail, Workspace.Text);
-    }
-
-    private async void ExportClicked(object? sender, RoutedEventArgs e) => await ExportAsync();
-    internal async Task ExportAsync()
-    {
-        if (!Workspace.CanExport) return;
-        var snapshot = Workspace.ExportSelection();
-        Task? excelWork = null;
-        try
-        {
-            var options = Workspace.Settings.CreateOptions(Workspace.Text);
-            operation = new CancellationTokenSource(); var token = operation.Token;
-            Workspace.IsBusy = true; Workspace.Progress = 0; Workspace.Message = Workspace.Text["PreparingExcel"];
-            if (snapshot.Length == 0)
-            {
-                excelWork = excel.Run(() => excel.PrepareNewWorkbook(options), token);
-                await excelWork.WaitAsync(token);
-                token.ThrowIfCancellationRequested();
-                Workspace.Progress = 1;
-                Workspace.Message = Workspace.Text["WorkbookPrepared"];
-                return;
-            }
-            var reporting = new Progress<int>(n =>
-            {
-                if (closed || token.IsCancellationRequested) return;
-                Workspace.Progress = (double)n / snapshot.Length;
-                Workspace.Message = Workspace.Text["Exporting"] + $" {n}/{snapshot.Length}";
-            });
-            excelWork = excel.Run(() => exporter.Export(snapshot, options, excel, reporting, token), token);
-            await excelWork.WaitAsync(token);
-            token.ThrowIfCancellationRequested();
-            if (!closed) Workspace.MarkExported(snapshot);
-            Workspace.Message = Workspace.Text["Exported"];
-        }
-        catch (OperationCanceledException)
-        {
-            if (excelWork is not null)
-            {
-                Workspace.ExcelExportPending = true;
-                Workspace.Message = Workspace.Text["ExportCancelWaiting"];
-                _ = ObserveCancelledExcelAsync(excelWork);
-            }
-            else Workspace.Message = Workspace.Text["ExportCancelled"];
-        }
-        catch (ExcelLowIntegrityException) { Workspace.Message = Workspace.Text["ExcelLowIntegrity"]; }
-        catch (ExcelExportException error) { Workspace.Message = Workspace.Text["ExportError"] + error.Describe(key => Workspace.Text[key]); }
-        catch (Exception error) { Workspace.Message = Workspace.Text["ExportError"] + error.Message; }
-        finally { operation?.Dispose(); operation = null; Workspace.IsBusy = false; }
-    }
-
-    private async Task ObserveCancelledExcelAsync(Task pending)
-    {
-        var waitingMessage = Workspace.Message;
-        try { await pending; }
-        catch (Exception) { /* The user has already cancelled this export. */ }
-        if (closed) return;
-        Workspace.ExcelExportPending = false;
-        if (Workspace.Message == waitingMessage)
-            Workspace.Message = Workspace.Text["ExportCancelled"];
-    }
-
-    private void RemoveAllClicked(object? sender, RoutedEventArgs e) { previewGeneration++; Workspace.RemoveAll(); }
+    private void RemoveAllClicked(object? sender, RoutedEventArgs e) { Workspace.RemoveAll(); }
 
     private void RemoveExportedClicked(object? sender, RoutedEventArgs e) => Workspace.RemoveExported();
 
@@ -283,44 +166,18 @@ public sealed partial class MainWindow : Window
     {
         if ((sender as Control)?.DataContext is not ImageItem item) return;
         previewInvoker = sender as Control;
-        await ShowPreviewAsync(item);
+        await Workspace.ShowPreviewAsync(item);
         ClosePreviewButton.Focus();
-    }
-    internal async Task ShowPreviewAsync(ImageItem item)
-    {
-        var generation = ++previewGeneration;
-        Workspace.ClosePreview(); Workspace.PreviewItem = item; Workspace.PreviewOpen = true;
-        Workspace.PreviewLoading = true; Workspace.PreviewZoom = 1;
-        try
-        {
-            var bitmap = await Task.Run(() =>
-            {
-                var metadata = item.Image.Metadata;
-                var targetWidth = Math.Max(1, (int)Math.Min(metadata.PixelWidth, Math.Min(2560, 2560d * metadata.PixelWidth / metadata.PixelHeight)));
-                using var stream = File.OpenRead(item.Image.Path);
-                return Bitmap.DecodeToWidth(stream, targetWidth);
-            });
-            if (closed || generation != previewGeneration || !Workspace.PreviewOpen) { bitmap.Dispose(); return; }
-            Workspace.PreviewBitmap = bitmap;
-        }
-        catch (Exception error) { if (generation == previewGeneration) { Workspace.Message = Workspace.Text["PreviewError"] + error.Message; Workspace.ClosePreview(); } }
-        finally { if (generation == previewGeneration) Workspace.PreviewLoading = false; }
     }
     private void ClosePreview()
     {
-        previewGeneration++; Workspace.ClosePreview(); previewInvoker?.Focus();
+        Workspace.ClosePreview(); previewInvoker?.Focus();
     }
     private void ClosePreviewClicked(object? sender, RoutedEventArgs e) => ClosePreview();
     private void PreviewBackdropPressed(object? sender, PointerPressedEventArgs e) { if (e.Source == PreviewOverlay) ClosePreview(); }
     private void FitPreviewClicked(object? sender, RoutedEventArgs e) => Workspace.PreviewZoom = 1;
-    private async void PreviousPreviewClicked(object? sender, RoutedEventArgs e) => await NavigatePreviewAsync(-1);
-    private async void NextPreviewClicked(object? sender, RoutedEventArgs e) => await NavigatePreviewAsync(1);
-    internal async Task NavigatePreviewAsync(int step)
-    {
-        if (Workspace.PreviewItem is not { } item) return;
-        var index = Workspace.Images.IndexOf(item) + step;
-        if (index >= 0 && index < Workspace.Images.Count) await ShowPreviewAsync(Workspace.Images[index]);
-    }
+    private async void PreviousPreviewClicked(object? sender, RoutedEventArgs e) => await Workspace.NavigatePreviewAsync(-1);
+    private async void NextPreviewClicked(object? sender, RoutedEventArgs e) => await Workspace.NavigatePreviewAsync(1);
     private void BackKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key != Key.Left || e.KeyModifiers != KeyModifiers.Alt || Workspace.PreviewOpen || !Workspace.CanGoBack) return;
@@ -333,6 +190,6 @@ public sealed partial class MainWindow : Window
         if (!Workspace.PreviewOpen) return;
         if (e.Key == Key.Escape) { e.Handled = true; ClosePreview(); }
         else if (e.Key is Key.Left or Key.Right && e.Source is not Slider)
-        { e.Handled = true; await NavigatePreviewAsync(e.Key == Key.Left ? -1 : 1); }
+        { e.Handled = true; await Workspace.NavigatePreviewAsync(e.Key == Key.Left ? -1 : 1); }
     }
 }

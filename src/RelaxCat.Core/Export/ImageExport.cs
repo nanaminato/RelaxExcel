@@ -19,8 +19,6 @@ public sealed record ExportOptions(SizingOptions Sizing, bool SpaceSaving = fals
 public interface IExcelTarget
 {
     void Prepare(string? templatePath, double rowHeight, double columnWidth, bool showGridlines = true);
-    // Bottom edge of existing worksheet content in points; zero for an empty sheet.
-    double NextTop { get; }
     // Actual physical cell dimensions after Prepare, not Excel character units.
     ExcelCellSize CellSize { get; }
     ExcelCellPosition GetCellOrigin(int row, int column) => new((column - 1) * CellSize.WidthPoints, (row - 1) * CellSize.HeightPoints);
@@ -72,7 +70,8 @@ public sealed class ImageExporter
         {
             cancellationToken.ThrowIfCancellationRequested();
             target.Insert(sources[placement.Id].Path, placement);
-            progress?.Report(++completed);
+            completed++;
+            progress?.Report(completed);
         }
         cancellationToken.ThrowIfCancellationRequested();
         if (options.SelectAllPicturesAfterExport) target.SelectAllPictures();

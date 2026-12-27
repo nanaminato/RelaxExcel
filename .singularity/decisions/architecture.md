@@ -60,7 +60,7 @@ Decision: Implement late-bound Office COM automation on a dedicated STA worker, 
 
 Reason: The required live workbook reuse, worksheet normalization, shape insertion, and `xlMoveAndSize` behavior fit Office automation, while isolation contains COM lifecycle concerns.
 
-Evidence: `src/RelaxCat.App/ExcelSession.cs`, `tests/RelaxCat.App.SmokeTests/ExcelChecks.cs`. This revises the old Excel-2016-specific proposal to comply with S-EXCEL-004; it does not change any confirmed intent. Version-specific manual validation is still required.
+Evidence: `src/RelaxCat.Infrastructure.Windows/ExcelInterop/ExcelSession.cs`, `tests/RelaxCat.App.SmokeTests/ExcelChecks.cs`. This revises the old Excel-2016-specific proposal to comply with S-EXCEL-004; it does not change any confirmed intent. Version-specific manual validation is still required.
 
 ## D-PHASE-001
 
@@ -108,7 +108,7 @@ Decision: Declare the application theme resources, main shell/gallery/lightbox, 
 
 Reason: Uses Windows 11 Fluent styling with adaptive navigation, page-specific commands, back history and horizontal settings tabs while following the human's explicit XAML, simpler-home and theme requirements. Shared setting bindings avoid duplicate values between home and settings.
 
-Evidence: `src/RelaxCat.App/App.axaml`, `src/RelaxCat.App/MainWindow.axaml`, `src/RelaxCat.App/Views/SettingsView.axaml`, `src/RelaxCat.App/Models/`, `tests/RelaxCat.App.SmokeTests/Program.cs`.
+Evidence: `src/RelaxCat.App/App.axaml`, `src/RelaxCat.App/MainWindow.axaml`, `src/RelaxCat.App/Views/SettingsView.axaml`, `src/RelaxCat.App/ViewModels/`, `tests/RelaxCat.App.SmokeTests/Program.cs`.
 
 ## D-GALLERY-001
 
@@ -116,11 +116,11 @@ Status: Active
 
 Upstream: S-IMPORT-001, S-IMPORT-002, S-SIZE-001
 
-Decision: Present every queue item as a card in a scrollable wrapping gallery with a bounded thumbnail, original metadata, inclusion checkbox, copy action and remove action. Copy places full source-image pixels on the clipboard and flushes the Windows clipboard; remove releases the queue thumbnail without deleting the source file. New images are included by default. Export snapshots only checked items in queue order; zero selection does not create or modify Excel. Unchecked items remain available for preview and copying.
+Decision: Present every queue item as a card in a scrollable wrapping gallery with a bounded thumbnail, original metadata, inclusion checkbox, copy action and remove action. Copy places full source-image pixels on the clipboard and flushes the Windows clipboard; remove releases the queue thumbnail without deleting the source file. New images are included by default. Export snapshots only checked items in queue order; an empty selection prepares a new workbook without clearing the previous one. Unchecked items remain available for preview and copying.
 
 Reason: Gives ordinary meaning to copy/remove while keeping export participation independent of queue membership. Thumbnails are for UI only; export still embeds original files. Snapshotting and disabled mutation controls retain safe progress/cancellation boundaries.
 
-Evidence: `src/RelaxCat.App/MainWindow.axaml.cs`, `src/RelaxCat.App/Models/ImageItem.cs`, `src/RelaxCat.App/Models/WorkspaceModel.cs`, `tests/RelaxCat.App.SmokeTests/Program.cs`.
+Evidence: `src/RelaxCat.App/MainWindow.axaml.cs`, `src/RelaxCat.App/ViewModels/ImageItem.cs`, `src/RelaxCat.App/ViewModels/WorkspaceViewModel.cs`, `tests/RelaxCat.App.SmokeTests/Program.cs`.
 
 ## D-PREVIEW-001
 
@@ -144,7 +144,7 @@ Decision: Retain 96-DPI logical display dimensions and the 72/96 Excel point con
 
 Reason: Cell geometry depends on Excel font/rounding and must be read from the normalized worksheet. Changing units must not change pixel sizing or export order.
 
-Evidence: `src/RelaxCat.Core/Export/ImageExport.cs`, `src/RelaxCat.App/ExcelSession.cs`, `tests/RelaxCat.Core.Tests/ExportOptionsTests.cs`, `tests/RelaxCat.App.SmokeTests/ExcelChecks.cs`.
+Evidence: `src/RelaxCat.Core/Export/ImageExport.cs`, `src/RelaxCat.Infrastructure.Windows/ExcelInterop/ExcelSession.cs`, `tests/RelaxCat.Core.Tests/ExportOptionsTests.cs`, `tests/RelaxCat.App.SmokeTests/ExcelChecks.cs`.
 
 ## D-ASPECT-001
 
@@ -168,7 +168,7 @@ Decision: Add an opt-in Excel settings checkbox, off by default. After successfu
 
 Reason: In the supplied Excel-settings context, selecting pictures is an Excel editing convenience and is independent of deciding which queue images are exported. Opt-in preserves existing behavior.
 
-Evidence: `src/RelaxCat.App/Views/SettingsView.axaml`, `src/RelaxCat.App/Models/SettingsModel.cs`, `src/RelaxCat.Core/Export/ImageExport.cs`, `src/RelaxCat.App/ExcelSession.cs`, `tests/RelaxCat.Core.Tests/ExportOptionsTests.cs`, `tests/RelaxCat.App.SmokeTests/ExcelChecks.cs`.
+Evidence: `src/RelaxCat.App/Views/SettingsView.axaml`, `src/RelaxCat.App/ViewModels/SettingsViewModel.cs`, `src/RelaxCat.Core/Export/ImageExport.cs`, `src/RelaxCat.Infrastructure.Windows/ExcelInterop/ExcelSession.cs`, `tests/RelaxCat.Core.Tests/ExportOptionsTests.cs`, `tests/RelaxCat.App.SmokeTests/ExcelChecks.cs`.
 
 ## D-PHASE-002
 
@@ -180,7 +180,7 @@ Decision: Extend the existing runnable gallery/Excel slice with selectable Off, 
 
 Reason: This fulfills the human's request to continue with Greenshot and monitoring without rebuilding finished functionality or inventing a new product intent.
 
-Evidence: `src/RelaxCat.App/MainWindow.Capture.cs`, `src/RelaxCat.App/Models/CaptureSettings.cs`, `README.md`, `docs/capture-validation.md`.
+Evidence: `src/RelaxCat.App/MainWindow.Capture.cs`, `src/RelaxCat.App/ViewModels/CaptureViewModel.cs`, `README.md`, `docs/capture-validation.md`.
 
 ## D-GREENSHOT-001
 
@@ -192,7 +192,7 @@ Decision: Vendor the unmodified official full Windows portable pre-release 1.4.3
 
 Reason: Bundling avoids a machine-wide installation and makes the dependency reproducible/offline at runtime. The exact version/hash is a packaging decision, not a new singularity; future updates require reevaluating the pinned startup/configuration contract.
 
-Evidence: `vendor/greenshot/dependency.json`, `vendor/greenshot/portable.zip`, `src/RelaxCat.App/Capture/GreenshotBundle.cs`, `src/RelaxCat.App/Capture/GreenshotProvider.cs`.
+Evidence: `vendor/greenshot/dependency.json`, `vendor/greenshot/portable.zip`, `src/RelaxCat.Infrastructure.Windows/Greenshot/GreenshotBundle.cs`, `src/RelaxCat.Infrastructure.Windows/Greenshot/GreenshotProvider.cs`.
 
 ## D-GREENSHOT-LIFECYCLE-001
 
@@ -204,7 +204,7 @@ Decision: Refuse to start if another Greenshot exists, because upstream uses a s
 
 Reason: Real integration testing exposed that an early greenshot-cli probe can auto-start an extra instance. Passive PID-verified pipe readiness avoids that side effect, and process ownership prevents affecting unrelated user instances.
 
-Evidence: `src/RelaxCat.App/Capture/GreenshotProvider.cs`, `src/RelaxCat.App/Capture/OwnedProcessJob.cs`, `tests/RelaxCat.App.SmokeTests/CaptureChecks.cs`; pinned upstream `GreenshotApplication.cs`, `GreenshotCommandLine.cs`, `NamedPipeEndpoint.cs`.
+Evidence: `src/RelaxCat.Infrastructure.Windows/Greenshot/GreenshotProvider.cs`, `src/RelaxCat.Infrastructure.Windows/Greenshot/OwnedProcessJob.cs`, `tests/RelaxCat.App.SmokeTests/CaptureChecks.cs`; pinned upstream `GreenshotApplication.cs`, `GreenshotCommandLine.cs`, `NamedPipeEndpoint.cs`.
 
 ## D-CAPTURE-MONITOR-001
 
@@ -216,7 +216,7 @@ Decision: Watch only the selected folder's top level; baseline existing files at
 
 Reason: Filename events alone do not imply complete image contents; notification coalescing and serial UI delivery avoid partial-file reads, duplicates and lost captures during export. Existing images can be manually imported instead of unexpectedly loading an entire folder.
 
-Evidence: `src/RelaxCat.Core/Capture/CaptureFolderMonitor.cs`, `src/RelaxCat.App/MainWindow.Capture.cs`, `tests/RelaxCat.Core.Tests/CaptureTests.cs`, `tests/RelaxCat.App.SmokeTests/CaptureChecks.cs`.
+Evidence: `src/RelaxCat.Application/FileMonitoring/CaptureFolderMonitor.cs`, `src/RelaxCat.App/MainWindow.Capture.cs`, `tests/RelaxCat.Core.Tests/CaptureTests.cs`, `tests/RelaxCat.App.SmokeTests/CaptureChecks.cs`.
 
 ## D-CAPTURE-KEYBOARD-001
 
@@ -248,7 +248,7 @@ Status: Active
 
 Upstream: S-IMPORT-005, S-IMPORT-001
 
-Decision: Resolve dropped paths in the platform-free core (`DropPathResolver`) before touching the UI. Walk folders with an explicit stack, expand files in name order before descending, skip nested reparse points so junctions cannot loop, tolerate per-folder read failures, and de-duplicate by full path. Return images, ignored non-images and structured issues (not localized strings); the window formats issues via `UiText` and imports the resolved images through the existing `ImportPathsAsync` pipeline, so progress, cancellation and time sorting behave exactly like manual import.
+Decision: Resolve dropped paths in the platform-free core (`DropPathResolver`) before touching the UI. Walk folders with an explicit stack, expand files in name order before descending, skip nested reparse points so junctions cannot loop, tolerate per-folder read failures, and de-duplicate by full path. Return images, ignored non-images and structured issues (not localized strings); WorkspaceActions formats issues via `UiText` and imports the resolved images through the existing `ImportPathsAsync` pipeline, so progress, cancellation and time sorting behave exactly like manual import.
 
 Reason: One dropped folder must not abort the rest of the drop, and localization belongs to the UI layer. Reusing the manual import pipeline keeps a single import behaviour instead of a second, subtly different path.
 
@@ -276,7 +276,7 @@ Decision: Apply the resolved theme to the application explicitly after settings 
 
 Reason: The settings store is process-independent, and more than one workspace instance can exist (tests, restart), so a variant left over from another instance would silently override the stored preference.
 
-Evidence: `src/RelaxCat.App/Models/WorkspaceModel.cs`, `tests/RelaxCat.App.SmokeTests/Program.cs`.
+Evidence: `src/RelaxCat.App/ViewModels/WorkspaceViewModel.cs`, `tests/RelaxCat.App.SmokeTests/Program.cs`.
 
 ## D-EXCEL-OPT-001
 
@@ -284,11 +284,11 @@ Status: Active
 
 Upstream: S-EXCEL-009
 
-Decision: Implement Excel style analysis and deduplication as a platform-free Core library (`src/RelaxCat.Core/Excel`) that reads OOXML parts directly with ZIP/XML APIs and never through Excel COM. Merge `cellXfs` entries whose normalized XML is identical, keep the first occurrence of each unique format (including formats no worksheet references), remap worksheet style references (`c@s`, `row@s`, `col@style`), copy every other package part byte-for-byte, require the output extension to match the input package type, and publish only after a full verification pass. When no duplicate exists, copy the package without re-serializing any XML. Expose the same public API through `tools/RelaxCat.ExcelTool` for scripted use.
+Decision: Implement Excel style analysis and deduplication as a platform-free Excel library (`src/RelaxCat.Excel`) that reads OOXML parts directly with ZIP/XML APIs and never through Excel COM. Merge `cellXfs` entries whose normalized XML is identical, keep the first occurrence of each unique format (including formats no worksheet references), remap worksheet style references (`c@s`, `row@s`, `col@style`), copy every other package part byte-for-byte, require the output extension to match the input package type, and publish only after a full verification pass. When no duplicate exists, copy the package without re-serializing any XML. Expose the same public API through `tools/RelaxCat.ExcelTool` for scripted use.
 
 Reason: The confirmed behavior is offline, must not modify the source workbook, and must preserve VBA and unknown parts. Direct OOXML rewriting is testable without Excel, keeps the format mapping explicit, and the post-write checks make silent style loss detectable. Re-serializing XML when nothing changes would only alter bytes and inflate the styles part. Streaming worksheet scans keep analysis and verification memory proportional to style usage rather than sheet XML, and per-row progress keeps a single very large sheet observable.
 
-Evidence: `src/RelaxCat.Core/Excel/ExcelStyleAnalyzer.cs`, `src/RelaxCat.Core/Excel/ExcelStyleOptimizer.cs`, `src/RelaxCat.Core/Excel/StyleDeduplicationPlan.cs`, `tests/RelaxCat.Core.Tests/ExcelStyleTests.cs`, `tools/RelaxCat.ExcelTool/`.
+Evidence: `src/RelaxCat.Excel/Analysis/ExcelStyleAnalyzer.cs`, `src/RelaxCat.Excel/Optimization/ExcelStyleOptimizer.cs`, `src/RelaxCat.Excel/Optimization/StyleDeduplicationPlan.cs`, `tests/RelaxCat.Core.Tests/ExcelStyleTests.cs`, `tools/RelaxCat.ExcelTool/`.
 
 ## D-EXCEL-OPT-002
 
@@ -300,7 +300,7 @@ Decision: Present the tool on a dedicated left-navigation page rather than the h
 
 Reason: Worksheet styles are the main evidence a user needs before trusting a rewrite, and the page is too detailed for the home-page guidance in S-UI-002. Re-analyzing the output makes the "processing effect" visible rather than only numeric, while retained records keep the page live under S-I18N-001 without re-reading the file on every language switch.
 
-Evidence: `src/RelaxCat.App/Views/ExcelToolView.axaml`, `src/RelaxCat.App/MainWindow.ExcelTool.cs`, `src/RelaxCat.App/Models/ExcelToolModel.cs`, `tests/RelaxCat.App.SmokeTests/ExcelToolChecks.cs`, `docs/excel-style-optimizer.md`.
+Evidence: `src/RelaxCat.App/Views/ExcelToolView.axaml`, `src/RelaxCat.App/MainWindow.ExcelTool.cs`, `src/RelaxCat.App/ViewModels/ExcelToolViewModel.cs`, `tests/RelaxCat.App.SmokeTests/ExcelToolChecks.cs`, `docs/excel-style-optimizer.md`.
 
 ## D-EXCEL-OPT-003
 
@@ -312,7 +312,7 @@ Decision: Implement folder batch processing in Core (`ExcelWorkbookFinder`, `Exc
 
 Reason: Batch runs must be predictable and non-destructive: a generated output folder must not be rescanned, a rerun must not silently replace previous results, and one corrupt workbook must not abort a large folder. Keeping discovery/runner in Core makes the UI and CLI share the same semantics and allows tests without Avalonia or Excel.
 
-Evidence: `src/RelaxCat.Core/Excel/ExcelBatch.cs`, `src/RelaxCat.App/Views/ExcelBatchView.axaml`, `src/RelaxCat.App/MainWindow.ExcelBatch.cs`, `src/RelaxCat.App/Models/ExcelBatchModel.cs`, `tools/RelaxCat.ExcelTool/Program.cs`, `tests/RelaxCat.Core.Tests/ExcelBatchTests.cs`, `tests/RelaxCat.App.SmokeTests/ExcelBatchChecks.cs`.
+Evidence: `src/RelaxCat.Excel/Batch/ExcelBatch.cs`, `src/RelaxCat.App/Views/ExcelBatchView.axaml`, `src/RelaxCat.App/MainWindow.ExcelBatch.cs`, `src/RelaxCat.App/ViewModels/ExcelBatchViewModel.cs`, `tools/RelaxCat.ExcelTool/Program.cs`, `tests/RelaxCat.Core.Tests/ExcelBatchTests.cs`, `tests/RelaxCat.App.SmokeTests/ExcelBatchChecks.cs`.
 
 ## D-EXCEL-OPT-004
 
@@ -324,7 +324,7 @@ Decision: Extend D-EXCEL-OPT-001 with read-only section diagnostics and identity
 
 Reason: A small cellXfs table can reference tens of thousands of base XFs; identity-preserving base-format merging can address eligible redundant definitions without assuming distinct names or unknown dependencies can be dropped. No new human intent is introduced.
 
-Evidence: `docs/excel-style-optimizer-improvements.md`, `src/RelaxCat.Core/Excel/StyleDiagnostics.cs`, `src/RelaxCat.Core/Excel/StyleDeduplicationPlan.cs`, `tests/RelaxCat.Core.Tests/ExcelStyleTests.cs`. Synthetic tests cover 48,846 base XFs; Microsoft Excel open/save/reopen validation remains an outstanding acceptance step.
+Evidence: `docs/excel-style-optimizer-improvements.md`, `src/RelaxCat.Excel/Analysis/StyleDiagnostics.cs`, `src/RelaxCat.Excel/Optimization/StyleDeduplicationPlan.cs`, `tests/RelaxCat.Core.Tests/ExcelStyleTests.cs`. Synthetic tests cover 48,846 base XFs; Microsoft Excel open/save/reopen validation remains an outstanding acceptance step.
 
 ## D-EXCEL-OPT-005
 
@@ -338,7 +338,7 @@ Decision: Require a closed supported-part inventory and reject extensions or ref
 
 Reason: The human explicitly authorized both improvements. Structural duplicate components can mask duplicate XFs; unreachable unique definitions require a distinct reachability proof. Preserving default/reserved slots and conservatively skipping unmodeled dependencies avoids assuming that diagnostic non-use alone proves safe deletion.
 
-Evidence: `src/RelaxCat.Core/Excel/StyleOptimizationContext.cs`, `src/RelaxCat.Core/Excel/StyleTableOptimizer.cs`, `tests/RelaxCat.Core.Tests/ExcelStyleComponentTests.cs`, `docs/excel-style-optimizer.md`.
+Evidence: `src/RelaxCat.Excel/Optimization/StyleOptimizationContext.cs`, `src/RelaxCat.Excel/Optimization/StyleTableOptimizer.cs`, `tests/RelaxCat.Core.Tests/ExcelStyleComponentTests.cs`, `docs/excel-style-optimizer.md`.
 
 ## D-I18N-001
 
@@ -350,7 +350,7 @@ Decision: Store Simplified Chinese/Japanese UI translations in external UTF-8 JS
 
 Reason: The human requested external JSON on 2026-11-03 and suggested RelaxKonOS as a reference. This is a derived implementation of maintainable localization rather than a change of supported languages.
 
-Evidence: `docs/localization.md`, `src/RelaxCat.App/Models/UiText.cs`, `tools/verify-localization.py`, `tests/RelaxCat.App.SmokeTests/LocalizationChecks.cs`.
+Evidence: `docs/localization.md`, `src/RelaxCat.App/ViewModels/UiText.cs`, `tools/verify-localization.py`, `tests/RelaxCat.App.SmokeTests/LocalizationChecks.cs`.
 
 ## D-UI-005
 
@@ -374,11 +374,13 @@ Decision: Extend D-I18N-001 with automatic discovery of Localization/*.json. Eac
 
 Reason: The human requested JSON-only extensibility after discussing adding English/Korean. No complete extra language translations are implied by implementing discovery; they can be added independently as JSON packs.
 
-Evidence: `docs/localization.md`, `src/RelaxCat.App/Models/UiText.cs`, `src/RelaxCat.App/Models/SettingsStore.cs`, `tests/RelaxCat.App.SmokeTests/LocalizationChecks.cs` (temporary English/Korean packs and real settings selector).
+Evidence: `docs/localization.md`, `src/RelaxCat.App/ViewModels/UiText.cs`, `src/RelaxCat.App/ViewModels/SettingsStore.cs`, `tests/RelaxCat.App.SmokeTests/LocalizationChecks.cs` (temporary English/Korean packs and real settings selector).
 
 ## D-EXCEL-DESTRUCTIVE-001
 
 Status: Active (experimental opt-in only)
+
+Impact review (2026-12-26): S-EXCEL-012 now allows mainline distribution. Keep GUI and CLI opt-in, loss disclosure, structural checks, source preservation and synthetic fixture coverage. No separate build or branch is required.
 
 Upstream: S-EXCEL-009, S-EXCEL-011, S-EXCEL-012
 
@@ -387,3 +389,15 @@ Decision: Add a separate default-off destructive GUI/API/CLI option. Keep one bu
 Reason: Name ownership was keeping tens of thousands of equivalent base formats alive. Deleting the identities is intentional loss and avoids invalid Office output containing many names sharing a base. The independent mode provides large reductions without weakening the default optimizer.
 
 Evidence: `docs/destructive-style-cleanup.md`, `tests/RelaxCat.Core.Tests/DestructiveStyleTests.cs`.
+
+## D-ARCH-002
+
+Status: Active
+
+Upstream: S-IMPORT-001, S-IMPORT-005, S-EXCEL-004, S-EXCEL-009, S-EXCEL-010, S-EXCEL-012, S-SETTINGS-001, S-UI-002
+
+Decision: Split the offline optimizer, use cases and Windows integration into independent projects. Keep spatial calculations in Core. The UI owns presentation, asynchronous thumbnail lifetimes and view models. Serialize foreground operations with disposable leases. The monitor waits for idle notifications. A cancelled COM task retains its own export gate until the STA drains.
+
+Reason: Shared application workflows cover manual, dropped and monitored imports. Output publication observes cancellation and the overwrite policy at the final move. Worksheet-level writes keep only digests between entries. A virtualized gallery bounds realized controls by viewport size.
+
+Evidence: [Architecture and verification](../../docs/architecture.md), tools/verify-architecture.py, tools/verify-release.ps1, tests/RelaxCat.Core.Tests/OperationTests.cs and tests/RelaxCat.App.SmokeTests/GalleryChecks.cs.

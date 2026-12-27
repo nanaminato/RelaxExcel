@@ -11,7 +11,8 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
-    <ProjectReference Include="../RelaxCat.Core/RelaxCat.Core.csproj" />
+    <ProjectReference Include="../RelaxCat.Application/RelaxCat.Application.csproj" />
+    <ProjectReference Include="../RelaxCat.Infrastructure.Windows/RelaxCat.Infrastructure.Windows.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets/*" />

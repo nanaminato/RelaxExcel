@@ -4,7 +4,7 @@ Windows 截图收集与 Excel 排版工具。支持图片或文件夹拖入、�
 
 ## 版本与下载
 
-本分支包含默认关闭的**有损实验功能**。文档描述本分支源码，不代表默认分支或任意历史安装包已经包含这些功能；自动化校验通过也不等于完成 Microsoft Excel 兼容性验收。
+主分支提供默认关闭的**有损实验功能**。历史安装包以对应版本为准。自动化校验通过不等于完成 Microsoft Excel 兼容性验收。
 
 在 [Releases](https://github.com/nanaminato/relaxcat/releases) 查看实际可用的版本、对应源码和验证范围。预发行版仅用于评估，不将旧版本的验证结果套用到新算法。若没有符合需求的附件，请按下文从源码构建。
 
@@ -145,6 +145,16 @@ dotnet run --project tools/RelaxCat.ExcelTool -c Release -- batch path\to\input 
 三个命令均支持上表中的模式开关。保留 `.xlsx` / `.xlsm` 输入扩展名；宏二进制保留不代表宏行为已验证。遇到拒绝访问、跳过或无明显缩减时，按 [故障排查与验收](docs/excel-style-optimizer.md#故障排查) 检查原因，不要关闭系统保护来强行写入。
 
 ## 验证
+
+[模块边界与验证流程](docs/architecture.md) 列出了项目依赖、取消行为、基准范围及本机集成要求。在 Windows 上用 PowerShell 7.3 或更新版本运行以下命令。
+
+~~~powershell
+./tools/verify-release.ps1
+# 可选，增加本机 Excel 导出实测和工作区 RelaxPack 打包校验
+./tools/verify-release.ps1 -Excel -Package
+~~~
+
+也可按需单独运行以下命令。
 
 ```powershell
 dotnet build RelaxCat.sln -c Release

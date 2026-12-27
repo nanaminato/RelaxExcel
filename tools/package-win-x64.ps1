@@ -52,6 +52,9 @@ if (Get-ChildItem $payload -Recurse -Filter *.pdb) { throw 'Unexpected debug sym
 $options = (Get-Content "$payload/RelaxCat.App.runtimeconfig.json" -Raw | ConvertFrom-Json).runtimeOptions
 if ($options.framework.name -ne 'Microsoft.NETCore.App' -or $options.framework.version -notlike '10.*' -or
     $options.includedFrameworks -or (Test-Path "$payload/coreclr.dll")) { throw 'Expected framework-dependent .NET 10' }
+foreach ($module in 'App', 'Application', 'Core', 'Excel', 'Infrastructure.Windows') {
+    Get-Item -LiteralPath "$payload/RelaxCat.$module.dll" | Out-Null
+}
 $greenshot = "$payload/Providers/Greenshot"
 if ((Get-FileHash "$greenshot/portable.zip").Hash -ne (Get-Content "$greenshot/dependency.json" -Raw | ConvertFrom-Json).sha256) {
     throw 'Greenshot checksum mismatch'

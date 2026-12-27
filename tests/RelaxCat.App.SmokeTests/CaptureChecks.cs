@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using RelaxCat.App;
-using RelaxCat.App.Capture;
+using RelaxCat.Infrastructure.Windows.Greenshot;
 using RelaxCat.App.Views;
 
 internal static class CaptureChecks
@@ -16,7 +16,7 @@ internal static class CaptureChecks
         var expectedStateRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RelaxCat");
 #endif
         Check(GreenshotBundle.DefaultStateRoot == expectedStateRoot &&
-              new RelaxCat.App.Models.CaptureSettings().Folder == Path.Combine(expectedStateRoot, "Captures"),
+              new RelaxCat.App.ViewModels.CaptureViewModel().Folder == Path.Combine(expectedStateRoot, "Captures"),
             "Default state and screenshot paths did not match the build configuration");
 
         var root = Path.GetFullPath("artifacts/greenshot-bundle-" + Guid.NewGuid().ToString("N"));
@@ -68,11 +68,11 @@ internal static class CaptureChecks
         view.FindControl<Button>("ApplyCaptureButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         until(() => !window.Workspace.CaptureBusy);
         Check(window.Workspace.CaptureRunning, "Folder provider did not start");
-        window.Workspace.IsBusy = true;
+        var busy = window.Workspace.Operations.Begin(OperationKind.Export);
         File.Copy("artifacts/sample-2.png", Path.Combine(folder, "queued.png"));
         var delay = Task.Delay(1200); complete(delay);
         Check(window.Workspace.Images.Count == count, "Capture was not queued behind busy workflow");
-        window.Workspace.IsBusy = false;
+        busy.Dispose();
         until(() => window.Workspace.Images.Count == count + 1);
         complete(Task.Delay(900));
         Check(window.Workspace.Images.Count == count + 1, "Duplicate capture or existing backlog was imported");
@@ -87,22 +87,22 @@ internal static class CaptureChecks
     public static int RunGreenshot(MainWindow window, Action<Task> complete, Action<Func<bool>> until)
     {
         var folder = Path.GetFullPath("artifacts/Greenshot 截图-" + Guid.NewGuid().ToString("N"));
-        window.CaptureStateRoot = Path.GetFullPath("artifacts/greenshot-state-" + Guid.NewGuid().ToString("N"));
+        window.CaptureActions.CaptureStateRoot = Path.GetFullPath("artifacts/greenshot-state-" + Guid.NewGuid().ToString("N"));
         var capture = window.Workspace.Capture;
         capture.ProviderIndex = 2; capture.Folder = folder;
         capture.RegionKey = "F22"; capture.WindowKey = "F23"; capture.FullscreenKey = "F24";
         try
         {
-            var cancelledStart = window.ApplyCaptureAsync();
-            complete(window.StopCaptureAsync()); complete(cancelledStart);
-            Check(!window.Workspace.CaptureRunning && !window.GreenshotProcessId.HasValue, "Cancelled startup left a provider running");
-            complete(window.ApplyCaptureAsync());
-            Check(window.Workspace.CaptureRunning && window.GreenshotProcessId.HasValue, window.Workspace.Message);
-            using var first = Process.GetProcessById(window.GreenshotProcessId!.Value);
+            var cancelledStart = window.CaptureActions.ApplyCaptureAsync();
+            complete(window.CaptureActions.StopCaptureAsync()); complete(cancelledStart);
+            Check(!window.Workspace.CaptureRunning && !window.CaptureActions.GreenshotProcessId.HasValue, "Cancelled startup left a provider running");
+            complete(window.CaptureActions.ApplyCaptureAsync());
+            Check(window.Workspace.CaptureRunning && window.CaptureActions.GreenshotProcessId.HasValue, window.Workspace.Message);
+            using var first = Process.GetProcessById(window.CaptureActions.GreenshotProcessId!.Value);
             using var competing = new AsyncProvider(new GreenshotProvider());
             try
             {
-                complete(competing.Provider.StartAsync(capture.CreateOptions(window.Workspace.Text), window.CaptureStateRoot, default));
+                complete(competing.Provider.StartAsync(capture.CreateOptions(window.Workspace.Text), window.CaptureActions.CaptureStateRoot, default));
                 throw new Exception("An existing Greenshot was taken over");
             }
             catch (InvalidOperationException) { Check(!first.HasExited, "Existing instance was stopped"); }
@@ -111,18 +111,18 @@ internal static class CaptureChecks
             until(() => window.Workspace.Images.Count == before + 1 || !window.Workspace.CaptureRunning);
             Check(window.Workspace.Images.Count == before + 1, window.Workspace.Message);
             Check(window.Workspace.Images[^1].Image.Path.StartsWith(folder, StringComparison.OrdinalIgnoreCase), "Greenshot did not save into monitored folder");
-            capture.ProviderIndex = 1; complete(window.ApplyCaptureAsync());
+            capture.ProviderIndex = 1; complete(window.CaptureActions.ApplyCaptureAsync());
             Check(first.HasExited && window.Workspace.CaptureRunning, "Provider switch did not stop only the owned Greenshot");
-            capture.ProviderIndex = 2; complete(window.ApplyCaptureAsync());
-            Check(window.GreenshotProcessId.HasValue, window.Workspace.Message);
-            using (var crash = Process.GetProcessById(window.GreenshotProcessId!.Value)) crash.Kill();
+            capture.ProviderIndex = 2; complete(window.CaptureActions.ApplyCaptureAsync());
+            Check(window.CaptureActions.GreenshotProcessId.HasValue, window.Workspace.Message);
+            using (var crash = Process.GetProcessById(window.CaptureActions.GreenshotProcessId!.Value)) crash.Kill();
             until(() => !window.Workspace.CaptureRunning && window.Workspace.Message == window.Workspace.Text["CaptureGreenshotExited"]);
-            complete(window.ApplyCaptureAsync());
-            Check(window.GreenshotProcessId.HasValue, window.Workspace.Message);
+            complete(window.CaptureActions.ApplyCaptureAsync());
+            Check(window.CaptureActions.GreenshotProcessId.HasValue, window.Workspace.Message);
             Console.WriteLine("PASS: verified bundled Greenshot startup, own INI, F24 screenshot using Greenshot hotkeys, file-to-gallery pipeline, external-instance refusal, provider switch, unexpected-exit recovery.");
-            return window.GreenshotProcessId!.Value; // Keep running to verify main-window shutdown cleanup.
+            return window.CaptureActions.GreenshotProcessId!.Value; // Keep running to verify main-window shutdown cleanup.
         }
-        catch { complete(window.StopCaptureAsync()); throw; }
+        catch { complete(window.CaptureActions.StopCaptureAsync()); throw; }
     }
     private sealed class AsyncProvider(GreenshotProvider provider) : IDisposable
     {

@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using System.Xml.Linq;
-using RelaxCat.App.Models;
-using RelaxCat.Core.Excel;
+using RelaxCat.App.ViewModels;
+using RelaxCat.Excel;
 
 namespace RelaxCat.App.SmokeTests;
 
@@ -18,7 +18,7 @@ internal static class DestructiveStyleModelChecks
             ExcelToolChecks.CreateNamedStyleWorkbook(input);
             var original = File.ReadAllBytes(input);
             var text = new UiText();
-            var model = new ExcelToolModel(text) { FilePath = input };
+            var model = new ExcelToolViewModel(text) { FilePath = input };
             Check(!model.DestructiveStyleCleanup && !model.Batch.DestructiveStyleCleanup, "Destructive defaults must be off");
             model.ApplyAnalysis(new ExcelStyleAnalyzer().Analyze(input));
             model.DestructiveStyleCleanup = true;
@@ -82,7 +82,7 @@ internal static class DestructiveStyleModelChecks
                 using var output = archive.CreateEntry("xl/styles.xml").Open();
                 styles.Save(output);
             }
-            var model = new ExcelToolModel(text) { FilePath = input, DestructiveStyleCleanup = true };
+            var model = new ExcelToolViewModel(text) { FilePath = input, DestructiveStyleCleanup = true };
             var analysis = new ExcelStyleAnalyzer().Analyze(input, options: model.OptimizationOptions);
             model.ApplyAnalysis(analysis);
             var expected = omitNames ? "0" : "2";

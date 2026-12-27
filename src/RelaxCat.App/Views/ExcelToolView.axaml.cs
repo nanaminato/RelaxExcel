@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using System.Diagnostics;
-using RelaxCat.App.Models;
+using RelaxCat.App.ViewModels;
 
 namespace RelaxCat.App.Views;
 
@@ -18,7 +18,7 @@ public partial class ExcelToolView : UserControl
 
     private async void BrowseWorkbookClicked(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not WorkspaceModel model || TopLevel.GetTopLevel(this) is not { } top) return;
+        if (DataContext is not WorkspaceViewModel model || TopLevel.GetTopLevel(this) is not { } top) return;
         try
         {
             var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -35,13 +35,13 @@ public partial class ExcelToolView : UserControl
 
     private void SheetClicked(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is WorkspaceModel model && (sender as Control)?.DataContext is ExcelSheetSummary sheet)
+        if (DataContext is WorkspaceViewModel model && (sender as Control)?.DataContext is ExcelSheetSummary sheet)
             model.ExcelTool.Select(sheet);
     }
 
     private void OpenOutputFolderClicked(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not WorkspaceModel model) return;
+        if (DataContext is not WorkspaceViewModel model) return;
         var path = model.ExcelTool.Result?.OutputPath;
         if (path is null || !File.Exists(path)) return;
         try

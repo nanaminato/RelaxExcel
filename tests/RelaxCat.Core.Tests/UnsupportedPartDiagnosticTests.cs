@@ -1,5 +1,5 @@
 using System.Text;
-using RelaxCat.Core.Excel;
+using RelaxCat.Excel;
 
 namespace RelaxCat.Core.Tests;
 

@@ -6,16 +6,9 @@
 > See `README.md` for the runnable workflow and `docs/phase-one-validation.md` for verified scope.
 > The suggested phases and boundaries below remain design evidence, not confirmed product intent.
 
-> Current desktop UI: `App.axaml` holds themes/styles; `MainWindow.axaml` holds the gallery and lightbox;
-> `Views/SettingsView.axaml` holds separate sizing, Excel, and appearance pages. Observable models provide
-> shared settings, per-image export selection and localization. See D-UI-002, D-GALLERY-001 and D-PREVIEW-001.
-
-> Capture integration now implements D-PHASE-002: `Core/Capture` contains stable-folder monitoring and shortcut parsing;
-> `App/Capture` contains the pinned portable Greenshot dependency, owned process/job lifecycle, and Win32 keyboard/mouse adapter;
-> `MainWindow.Capture.cs` serializes monitored imports with the existing UI workflow. See `docs/capture-validation.md`.
-
-> Excel style analysis/optimization is implemented as an offline OOXML core (`Core/Excel`) with a dedicated
-> navigation page and a CLI. See D-EXCEL-OPT-001/002 and `docs/excel-style-optimizer.md`.
+> The current [module map and validation commands](architecture.md) supersede the original project layout below.
+> Desktop view models coordinate application services. Windows adapters own COM, Greenshot, metadata and settings I/O.
+> The desktop and CLI share the independent RelaxCat.Excel optimizer. See [capture validation](capture-validation.md).
 
 ## 1. Overview
 
@@ -443,11 +436,11 @@ A separate offline capability reads and rewrites OOXML packages without Excel CO
 
 Implementation boundaries:
 
-- `src/RelaxCat.Core/Excel/ExcelStyleAnalyzer.cs` — read-only analysis of package parts, `cellXfs` counts and worksheet style usage.
-- `src/RelaxCat.Core/Excel/StyleDeduplicationPlan.cs` — normalized-XML identity, old-to-new format mapping, rewritten `styles.xml`.
-- `src/RelaxCat.Core/Excel/ExcelStyleOptimizer.cs` — package rewrite into a temporary file, verification, and atomic publication.
-- `src/RelaxCat.Core/Excel/ExcelBatch.cs` — recursive workbook discovery and per-file batch execution with failure continuation.
-- `src/RelaxCat.Core/Excel/StyleSheetDocument.cs` / `ColorResolution.cs` — resolved font/fill/border/alignment/number-format previews, including theme, indexed and tinted colors.
+- `src/RelaxCat.Excel/Analysis/ExcelStyleAnalyzer.cs` — read-only analysis of package parts, `cellXfs` counts and worksheet style usage.
+- `src/RelaxCat.Excel/Optimization/StyleDeduplicationPlan.cs` — normalized-XML identity, old-to-new format mapping, rewritten `styles.xml`.
+- `src/RelaxCat.Excel/Optimization/ExcelStyleOptimizer.cs` — package rewrite into a temporary file, verification, and atomic publication.
+- `src/RelaxCat.Excel/Batch/ExcelBatch.cs` — recursive workbook discovery and per-file batch execution with failure continuation.
+- `src/RelaxCat.Excel/Analysis/StyleSheetDocument.cs` / `ColorResolution.cs` — resolved font/fill/border/alignment/number-format previews, including theme, indexed and tinted colors.
 - `src/RelaxCat.App/Views/ExcelToolView.axaml` + `MainWindow.ExcelTool.cs` — workbook picker, worksheet style gallery, before/after effect and verified-result card.
 - `src/RelaxCat.App/Views/ExcelBatchView.axaml` + `MainWindow.ExcelBatch.cs` — folder batch page with per-file status/progress.
 - `tools/RelaxCat.ExcelTool` — CLI wrapper over the same public API, including folder batch.

@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Runtime.InteropServices;
 using RelaxCat.App;
 using RelaxCat.Core.Export;
@@ -7,7 +6,13 @@ using RelaxCat.Core.Imaging;
 internal static class ExcelChecks
 {
     private static dynamic Get(ExcelSession session, string field) =>
-        typeof(ExcelSession).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        field switch
+        {
+            "app" => session.Books.App,
+            "workbook" => session.Books.Workbook,
+            "sheet" => session.Books.Sheet,
+            _ => throw new ArgumentOutOfRangeException(nameof(field))
+        };
     private static void Release(object? value) { if (value is not null && Marshal.IsComObject(value)) Marshal.ReleaseComObject(value); }
     private static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
 

@@ -31,7 +31,7 @@ Directory.CreateDirectory("artifacts");
 if (args.Contains("--excel-low-integrity"))
 {
     Check(ExcelProcessIntegrity.IsLow(), "Run this check with a low-integrity apphost.");
-    var isolated = new RelaxCat.App.Models.SettingsStore(Path.GetFullPath($"artifacts/integrity-{Guid.NewGuid():N}.json"));
+    var isolated = new RelaxCat.App.ViewModels.SettingsStore(Path.GetFullPath($"artifacts/integrity-{Guid.NewGuid():N}.json"));
     var restricted = new MainWindow(isolated);
     restricted.Show();
     try
@@ -40,7 +40,7 @@ if (args.Contains("--excel-low-integrity"))
         foreach (var pack in model.Text.AvailableLanguages)
         {
             model.Text.CurrentCulture = pack.Culture;
-            Complete(restricted.ExportAsync());
+            Complete(restricted.Actions.ExportAsync());
             Check(model.CanExport && model.Message == model.Text["ExcelLowIntegrity"] &&
                   model.Message.Contains("RelaxCat.App (dotnet)", StringComparison.Ordinal),
                 $"Missing low-integrity launch guidance for {pack.Culture}");
@@ -55,8 +55,8 @@ ExtensionDiagnosticsChecks.Run();
 NamedStyleFixtureChecks.Run();
 DestructiveStyleModelChecks.Run();
 var settingsPath = Path.GetFullPath("artifacts/settings-" + Guid.NewGuid().ToString("N") + ".json");
-var settingsStore = new RelaxCat.App.Models.SettingsStore(settingsPath);
-using (var original = new RelaxCat.App.Models.WorkspaceModel(settingsStore))
+var settingsStore = new RelaxCat.App.ViewModels.SettingsStore(settingsPath);
+using (var original = new RelaxCat.App.ViewModels.WorkspaceViewModel(settingsStore))
 {
     original.Settings.HorizontalGapUnitIndex = 1; original.Settings.VerticalGapUnitIndex = 1;
     original.Settings.StartRow = "5"; original.Settings.StartColumn = "3";
@@ -67,19 +67,19 @@ using (var original = new RelaxCat.App.Models.WorkspaceModel(settingsStore))
     original.ThemeIndex = 1; original.LanguageIndex = 1;
     original.Capture.ProviderIndex = 2;
 }
-using (var restored = new RelaxCat.App.Models.WorkspaceModel(settingsStore))
+using (var restored = new RelaxCat.App.ViewModels.WorkspaceViewModel(settingsStore))
 {
     if (!restored.Settings.AppendOptimizationSuffix || restored.Settings.HorizontalGapUnitIndex != 1 || restored.Settings.VerticalGapUnitIndex != 1 ||
         restored.Settings.StartRow != "5" || restored.Settings.StartColumn != "3" || restored.Settings.SortOrderIndex != 2 || restored.Settings.VerticalGap != "3" || restored.Settings.ShowGridlines || restored.ThemeIndex != 1 || restored.LanguageIndex != 1 ||
         restored.Capture.ProviderIndex != 2 || restored.Settings.Rules != "width > 100 => 0.5")
         throw new Exception("Settings did not survive restart");
 }
-using (var recovery = new RelaxCat.App.Models.WorkspaceModel(settingsStore))
+using (var recovery = new RelaxCat.App.ViewModels.WorkspaceViewModel(settingsStore))
 {
     recovery.Settings.SortOrderIndex = 1;
     recovery.FlushSettings(); // Preserve the previous healthy settings as a backup.
     File.WriteAllText(settingsPath, "{broken");
-    using var recovered = new RelaxCat.App.Models.WorkspaceModel(settingsStore);
+    using var recovered = new RelaxCat.App.ViewModels.WorkspaceViewModel(settingsStore);
     if (!settingsStore.RecoveredFromBackup || recovered.Settings.SortOrderIndex != 2)
         throw new Exception("Settings backup was not recovered");
     recovered.Settings.HorizontalGap = "25";
@@ -87,7 +87,7 @@ using (var recovery = new RelaxCat.App.Models.WorkspaceModel(settingsStore))
     if (settingsStore.Load()!.Settings.HorizontalGap != "25") throw new Exception("Recovered settings could not be saved");
 }
 File.WriteAllText(settingsPath, "null"); File.WriteAllText(settingsPath + ".bak", "null");
-using (var defaults = new RelaxCat.App.Models.WorkspaceModel(settingsStore))
+using (var defaults = new RelaxCat.App.ViewModels.WorkspaceViewModel(settingsStore))
     if (defaults.Settings.SortOrderIndex != 1 || defaults.Capture.ProviderIndex != 0)
         throw new Exception("Invalid settings did not fall back to defaults");
 File.Delete(settingsPath); File.Delete(settingsPath + ".bak");
@@ -217,28 +217,35 @@ horizontalUnit.SelectedIndex = 0; verticalUnit.SelectedIndex = 0; selectAllPictu
 Click(Control<Button>("HomeButton")); Capture("desktop-empty-light.png");
 
 var paths = TestImages.Create();
+if (args.Contains("--gallery-benchmark"))
+{
+    GalleryChecks.Run(window, paths, Complete, PumpUntil);
+    window.Close();
+    return;
+}
 var sortFolder = Path.GetFullPath("artifacts/sort-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(sortFolder);
 var sortPaths = new[] { "new.png", "old.png", "middle.png", "tie.png" }.Select(name => Path.Combine(sortFolder, name)).ToArray();
 var epoch = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 for (var i = 0; i < sortPaths.Length; i++) { File.Copy(paths[0], sortPaths[i]); File.SetLastWriteTimeUtc(sortPaths[i], epoch.AddDays(new[] { 3, 1, 2, 2 }[i])); }
-Complete(window.ImportPathsAsync(sortPaths.Take(2).ToArray()));
+Complete(window.Actions.ImportPathsAsync(sortPaths.Take(2).ToArray()));
 Check(window.Workspace.Images.Select(i => i.Name).SequenceEqual(new[] { "old.png", "new.png" }), "Initial import not sorted by file time");
-Complete(window.ImportPathsAsync(sortPaths.Skip(2).ToArray()));
+Complete(window.Actions.ImportPathsAsync(sortPaths.Skip(2).ToArray()));
 Check(window.Workspace.Images.Select(i => i.Name).SequenceEqual(new[] { "old.png", "middle.png", "tie.png", "new.png" }), "Late imports or tied timestamps not stable");
 var sortSelector = Control<ComboBox>("SortOrderSelector"); sortSelector.SelectedIndex = 2; Dispatcher.UIThread.RunJobs();
 Check(window.Workspace.Images.Select(i => i.Name).SequenceEqual(new[] { "new.png", "middle.png", "tie.png", "old.png" }), "Descending time sort failed");
 var selectedItem = window.Workspace.Images[1]; selectedItem.IncludeInExport = false;
-Complete(window.ShowPreviewAsync(selectedItem));
+Complete(window.Workspace.ShowPreviewAsync(selectedItem));
 sortSelector.SelectedIndex = 0; Dispatcher.UIThread.RunJobs();
 Check(window.Workspace.Images.Select(i => i.Name).SequenceEqual(new[] { "new.png", "old.png", "middle.png", "tie.png" }) && window.Workspace.PreviewItem == selectedItem && !selectedItem.IncludeInExport, "Sorting changed item identity or selection");
-window.Workspace.IsBusy = true; window.Workspace.RemoveAll(); Check(window.Workspace.Images.Count == 4, "Clear ran during busy operation"); window.Workspace.IsBusy = false;
+using (window.Workspace.Operations.Begin(OperationKind.Export)) window.Workspace.RemoveAll();
+Check(window.Workspace.Images.Count == 4, "Clear ran during busy operation");
 window.Workspace.RemoveAll();
 Check(!window.Workspace.PreviewOpen && window.Workspace.PreviewBitmap is null, "Clear left preview resources alive");
-Complete(window.ImportPathsAsync(sortPaths));
+Complete(window.Actions.ImportPathsAsync(sortPaths));
 Click(Control<Button>("RemoveAllButton"));
 Check(window.Workspace.Images.Count == 0 && Control<Button>("ExportButton").IsEnabled && !window.Workspace.CanRemoveAll && window.Workspace.PreviewBitmap is null && sortPaths.All(File.Exists), "Clear failed, disabled blank workbook export, or deleted source files");
 Click(Control<Button>("RemoveAllButton"));
-Complete(window.ImportPathsAsync(sortPaths));
+Complete(window.Actions.ImportPathsAsync(sortPaths));
 var batch = window.Workspace.Images.ToArray();
 var removeExported = Control<Button>("RemoveExportedButton");
 batch[1].IncludeInExport = false;
@@ -272,11 +279,11 @@ void ClickRangeAction(int index, int action)
     Dispatcher.UIThread.RunJobs();
 }
 
-Complete(window.ImportPathsAsync(sortPaths.Take(2).ToArray()));
+Complete(window.Actions.ImportPathsAsync(sortPaths.Take(2).ToArray()));
 var afterRange = window.Workspace.Images.Skip(2).ToArray();
 ClickRangeAction(1, 0);
 Check(window.Workspace.Images.SequenceEqual(afterRange), "Remove through did not include the clicked image and earlier images");
-Complete(window.ImportPathsAsync(sortPaths.Skip(2).ToArray()));
+Complete(window.Actions.ImportPathsAsync(sortPaths.Skip(2).ToArray()));
 sortSelector.SelectedIndex = 2;
 Dispatcher.UIThread.RunJobs();
 var retained = window.Workspace.Images[0];
@@ -287,7 +294,7 @@ Click(Control<Button>("RemoveAllButton"));
 Console.WriteLine("PASS: latest export marks, removal of exported images, and inclusive image range actions.");
 sortSelector.SelectedIndex = 1; Dispatcher.UIThread.RunJobs();
 Console.WriteLine("PASS: automatic time sorting across imports, stable ties, import order, retained selection and safe clear-all.");
-Complete(window.ImportPathsAsync(paths));
+Complete(window.Actions.ImportPathsAsync(paths));
 Check(window.Workspace.Images.Count == paths.Length, "Image import failed");
 var gallery = Control<ItemsControl>("Gallery");
 Check(gallery.GetVisualDescendants().OfType<Image>().Count() == paths.Length, "Not every image is rendered");
@@ -374,7 +381,7 @@ Check(window.Workspace.Images.Count == paths.Length - 1 && File.Exists(last.Imag
 foreach (var item in window.Workspace.Images) item.IncludeInExport = false;
 var rowHeight = window.Workspace.Settings.RowHeight;
 window.Workspace.Settings.RowHeight = "0";
-Complete(window.ExportAsync());
+Complete(window.Actions.ExportAsync());
 Check(window.Workspace.CanExport && window.Workspace.Message ==
       window.Workspace.Text["ExportError"] + window.Workspace.Text["NumberError"],
     "An empty selection did not reach workbook settings validation");
@@ -383,11 +390,11 @@ using (var allowExcelToReturn = new ManualResetEventSlim())
 {
     var stalledExcel = new ExcelSession();
     var blockedCall = stalledExcel.Run(() => allowExcelToReturn.Wait());
-    var cancelWindow = new MainWindow(new RelaxCat.App.Models.SettingsStore(settingsPath + ".cancel"), stalledExcel);
+    var cancelWindow = new MainWindow(new RelaxCat.App.ViewModels.SettingsStore(settingsPath + ".cancel"), stalledExcel);
     cancelWindow.Show();
     try
     {
-        var pendingExport = cancelWindow.ExportAsync();
+        var pendingExport = cancelWindow.Actions.ExportAsync();
         Check(cancelWindow.Workspace.IsBusy, "Blocked Excel export did not enter the busy state");
         Click(cancelWindow.FindControl<Button>("CancelOperationButton")!);
         Complete(pendingExport);
@@ -407,7 +414,7 @@ using (var allowExcelToReturn = new ManualResetEventSlim())
     }
 }
 var corrupt = Path.GetFullPath("artifacts/corrupt.png"); File.WriteAllText(corrupt, "invalid image");
-var previousCount = window.Workspace.Images.Count; Complete(window.ImportPathsAsync(new[] { corrupt }));
+var previousCount = window.Workspace.Images.Count; Complete(window.Actions.ImportPathsAsync(new[] { corrupt }));
 Check(window.Workspace.Images.Count == previousCount && window.Workspace.Message.StartsWith(window.Workspace.Text["ImportErrors"]), "Corrupt file handling failed");
 window.Workspace.Settings.Rules = "width > 0\nscale = 1\ninvalid\nscale = 2";
 CheckThrows(() => window.Workspace.Settings.CreateOptions(window.Workspace.Text)); window.Workspace.Settings.Rules = "";
@@ -422,7 +429,7 @@ File.Copy(paths[2], Path.Combine(dropDeep, "deep.png"));
 File.WriteAllText(Path.Combine(dropRoot, "ignored.txt"), "not an image");
 File.WriteAllText(Path.Combine(dropDeep, "notes.txt"), "not an image");
 var beforeDrop = window.Workspace.Images.Count;
-Complete(window.DropPathsAsync(new[] { dropRoot, Path.Combine(dropRoot, "dropped.png") }));
+Complete(window.Actions.DropPathsAsync(new[] { dropRoot, Path.Combine(dropRoot, "dropped.png") }));
 Check(window.Workspace.Images.Count == beforeDrop + 3, "Dropped folder did not import nested images exactly once");
 Check(new[] { "dropped.png", "inner.png", "deep.png" }.All(name => window.Workspace.Images.Any(item => item.Name == name)), "Dropped subfolder images missing");
 Check(window.Workspace.Message == window.Workspace.Text["Imported"], "Successful drop did not report completion: " + window.Workspace.Message);
@@ -434,13 +441,13 @@ window.Workspace.DropActive = false; Dispatcher.UIThread.RunJobs();
 Check(!Control<Border>("DropOverlay").IsVisible, "Drop left the feedback layer visible");
 var dropTextOnly = Path.Combine(dropRoot, "text-only"); Directory.CreateDirectory(dropTextOnly);
 File.WriteAllText(Path.Combine(dropTextOnly, "readme.txt"), "x");
-Complete(window.DropPathsAsync(new[] { dropTextOnly }));
+Complete(window.Actions.DropPathsAsync(new[] { dropTextOnly }));
 Check(window.Workspace.Images.Count == beforeDrop + 3 && window.Workspace.Message == window.Workspace.Text["DropNoImages"], "Drop without images was not reported");
-Complete(window.DropPathsAsync(new[] { Path.Combine(dropRoot, "missing") }));
+Complete(window.Actions.DropPathsAsync(new[] { Path.Combine(dropRoot, "missing") }));
 Check(window.Workspace.Message.StartsWith(window.Workspace.Text["DropErrors"]) && window.Workspace.Message.Contains("missing"), "Missing dropped path was not reported");
-window.Workspace.IsBusy = true; Complete(window.DropPathsAsync(new[] { dropRoot }));
+using (window.Workspace.Operations.Begin(OperationKind.Export)) Complete(window.Actions.DropPathsAsync(new[] { dropRoot }));
 Check(window.Workspace.Images.Count == beforeDrop + 3 && window.Workspace.Message == window.Workspace.Text["DropBusy"], "Drop was accepted during a busy workflow");
-window.Workspace.IsBusy = false;
+
 Console.WriteLine("PASS: dropped images and folders import recursively, with deduplication, drop feedback, and busy/missing feedback.");
 CaptureChecks.RunFolder(window, Complete, PumpUntil);
 CaptureChecks.CheckGreenshotBundle(Complete);
@@ -462,8 +469,8 @@ if (ownedGreenshot.HasValue)
     Console.WriteLine("PASS: closing RelaxCat stops the owned Greenshot process.");
 }
 Console.WriteLine("PASS: XAML startup, separate settings pages, both themes/languages, gallery import, per-image export filtering, source-image clipboard copy, removal, zoom/navigation/Esc preview, corrupt image and rule validation.");
-var closingImport = new MainWindow(new RelaxCat.App.Models.SettingsStore(Path.Combine(sortFolder, "closing-settings.json"))); closingImport.Show();
-var activeImport = closingImport.ImportPathsAsync(paths);
+var closingImport = new MainWindow(new RelaxCat.App.ViewModels.SettingsStore(Path.Combine(sortFolder, "closing-settings.json"))); closingImport.Show();
+var activeImport = closingImport.Actions.ImportPathsAsync(paths);
 closingImport.Close(); PumpUntil(() => !closingImport.IsVisible);
 Check(activeImport.IsCompleted && !closingImport.Workspace.IsBusy, "Closing during import did not cancel and finish cleanly");
 Console.WriteLine("PASS: closing during import waits for cancellation and exits without a second close request.");
@@ -477,7 +484,7 @@ static void CheckThrows(Action action)
 internal sealed class RecordingTarget : IExcelTarget
 {
     public List<string> Paths { get; } = new();
-    public double NextTop => 0;
+
     public ExcelCellSize CellSize => new(60, 18);
     public void SelectAllPictures() { }
     public void Prepare(string? templatePath, double rowHeight, double columnWidth, bool showGridlines = true) { }

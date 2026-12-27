@@ -5,12 +5,12 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
-using RelaxCat.Core.Excel;
+using RelaxCat.Excel;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using RelaxCat.App;
-using RelaxCat.App.Models;
+using RelaxCat.App.ViewModels;
 
 namespace RelaxCat.App.SmokeTests;
 
@@ -51,7 +51,7 @@ internal static class ExcelToolChecks
         Check(window.Workspace.ExcelTool.CanAnalyze && !window.Workspace.ExcelTool.CanOptimize,
             "A selected workbook should be analyzable but not yet optimizable");
 
-        complete(window.AnalyzeExcelWorkbookAsync(input));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(input));
         pumpUntil(() => window.Workspace.ExcelTool.HasSummary);
         var tool = window.Workspace.ExcelTool;
         Check(tool.Sheets.Count == 2, "Both worksheets were not listed");
@@ -75,7 +75,7 @@ internal static class ExcelToolChecks
         Check(swatchCount == 10, "Rendered swatch count was " + swatchCount);
         capture("excel-tool-analysis-light.png");
 
-        complete(window.OptimizeExcelWorkbookAsync(input, output));
+        complete(window.ExcelToolActions.OptimizeExcelWorkbookAsync(input, output));
         pumpUntil(() => tool.HasResult);
         Check(File.Exists(output), "Optimized workbook was not written");
         Check(tool.Result!.Verified && tool.Result.Checks.Count == 5 && tool.Result.Checks.All(check => check.Passed),
@@ -134,20 +134,20 @@ internal static class ExcelToolChecks
 
         // Same-file output is refused without touching either workbook.
         var before = File.ReadAllBytes(input);
-        complete(window.OptimizeExcelWorkbookAsync(input, input));
+        complete(window.ExcelToolActions.OptimizeExcelWorkbookAsync(input, input));
         Check(window.Workspace.Message == window.Workspace.Text["ExcelSameFile"], "Same-file output was not rejected");
         Check(before.SequenceEqual(File.ReadAllBytes(input)), "Rejected optimization changed the input workbook");
 
         // Broken files report a localized error and clear stale analysis.
         var broken = Path.GetFullPath("artifacts/excel-tool-broken.xlsx");
         File.WriteAllText(broken, "not a zip package");
-        complete(window.AnalyzeExcelWorkbookAsync(broken));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(broken));
         Check(window.Workspace.Message.StartsWith(window.Workspace.Text["ExcelAnalysisFailed"]),
             "Broken workbook did not report an analysis error");
         Check(!window.Workspace.ExcelTool.HasSummary && !window.Workspace.ExcelTool.HasResult,
             "Broken workbook left stale analysis visible");
 
-        complete(window.AnalyzeExcelWorkbookAsync(input));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(input));
         pumpUntil(() => window.Workspace.ExcelTool.HasSummary);
         // GC changes invalidate the projection; analysis and optimization must use the same option.
         var gcOption = excelPage.FindControl<CheckBox>("CollectUnusedStylesOption")!;
@@ -155,10 +155,10 @@ internal static class ExcelToolChecks
         Dispatcher.UIThread.RunJobs();
         Check(tool.CollectUnusedStyles && !tool.HasSummary && !tool.CanOptimize,
             "GC toggle left an obsolete projection usable");
-        complete(window.AnalyzeExcelWorkbookAsync(input));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(input));
         Check(tool.HasSummary && tool.CanOptimize, "GC analysis did not restore the actions");
         var gcOutput = Path.GetFullPath("artifacts/excel-tool-gc.xlsx");
-        complete(window.OptimizeExcelWorkbookAsync(input, gcOutput));
+        complete(window.ExcelToolActions.OptimizeExcelWorkbookAsync(input, gcOutput));
         Check(tool.HasResult && tool.Result!.Verified, "GC was not passed through the desktop workflow");
         capture("excel-tool-gc-light.png");
         gcOption.IsChecked = false;
@@ -168,7 +168,7 @@ internal static class ExcelToolChecks
         var namedInput = Path.GetFullPath("artifacts/excel-tool-named-styles.xlsx");
         var namedOutput = Path.GetFullPath("artifacts/excel-tool-named-styles-optimized.xlsx");
         CreateNamedStyleWorkbook(namedInput);
-        complete(window.AnalyzeExcelWorkbookAsync(namedInput));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(namedInput));
         Check(tool.Summary!.Diagnostics.Single(row => row.Label == window.Workspace.Text["ConditionalNamedStyleRemovals"]).Value == "0",
             "Default analysis unexpectedly removes copied style names");
         copiedNamesOption.IsChecked = true;
@@ -176,7 +176,7 @@ internal static class ExcelToolChecks
         Check(tool.RemoveCopiedNamedStyles && tool.OptimizationOptions.RemoveCopiedNamedStyles &&
               !tool.CollectUnusedStyles && !tool.HasSummary && !tool.CanOptimize && copiedNamesWarning.IsVisible,
             "Copied-name toggle did not invalidate analysis or show the risk warning");
-        complete(window.AnalyzeExcelWorkbookAsync(namedInput));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(namedInput));
         Check(tool.Summary!.Diagnostics.Single(row => row.Label == window.Workspace.Text["ConditionalNamedStyleRemovals"]).Value == "1",
             "Copied-name analysis did not report the conditional removal");
         Check(tool.Summary.Diagnostics.Single(row => row.Label == window.Workspace.Text["NamedStyleCleanupCandidates"]).Value.Contains("Custom_1"),
@@ -185,9 +185,9 @@ internal static class ExcelToolChecks
         Dispatcher.UIThread.RunJobs();
         Check(tool.FilePath == input && tool.CanAnalyze && !tool.CanOptimize && !tool.HasSummary && !tool.HasResult,
             "Changing the workbook path left another workbook's analysis usable");
-        complete(window.AnalyzeExcelWorkbookAsync(namedInput));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(namedInput));
         Check(tool.CanOptimize, "Analyzing the selected workbook did not restore optimization");
-        complete(window.OptimizeExcelWorkbookAsync(namedInput, namedOutput));
+        complete(window.ExcelToolActions.OptimizeExcelWorkbookAsync(namedInput, namedOutput));
         Check(tool.HasResult && tool.Result!.Verified && tool.Result.Metrics.Any(metric =>
                 metric.Label == window.Workspace.Text["ConditionalNamedStyleRemovals"] && metric.Value == "1"),
             "Copied-name cleanup was not passed through the desktop workflow");
@@ -197,17 +197,17 @@ internal static class ExcelToolChecks
         Check(!tool.HasSummary && !tool.HasResult && !tool.CanOptimize && !copiedNamesWarning.IsVisible,
             "Disabling copied-name cleanup left obsolete results visible");
 
-        complete(window.AnalyzeExcelWorkbookAsync(namedInput));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(namedInput));
         destructiveOption.IsChecked = true;
         Dispatcher.UIThread.RunJobs();
         Check(tool.DestructiveStyleCleanup && tool.OptimizationOptions.DestructiveStyleCleanup &&
               !tool.RemoveCopiedNamedStyles && !tool.HasSummary && !tool.CanOptimize && destructiveWarning.IsVisible,
             "Destructive option must invalidate analysis and stay separate from copied-name cleanup");
-        complete(window.AnalyzeExcelWorkbookAsync(namedInput));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(namedInput));
         Check(tool.CanOptimize && tool.Summary!.Diagnostics.Any(row => row.Label == window.Workspace.Text["DestructiveLoss"]),
             "Destructive analysis did not expose loss warnings");
         var destructiveOutput = Path.GetFullPath("artifacts/excel-tool-destructive.xlsx");
-        complete(window.OptimizeExcelWorkbookAsync(namedInput, destructiveOutput));
+        complete(window.ExcelToolActions.OptimizeExcelWorkbookAsync(namedInput, destructiveOutput));
         Check(tool.HasResult && tool.Result!.Verified && tool.Result.VerificationText == window.Workspace.Text["DestructiveVerification"],
             "Destructive output must report structural-only verification");
         capture("excel-tool-destructive-result-light.png");
@@ -218,7 +218,7 @@ internal static class ExcelToolChecks
 
         var extensionInput = Path.GetFullPath("artifacts/excel-tool-extension-types.xlsx");
         ExtensionDiagnosticsChecks.CreateWorkbook(extensionInput);
-        complete(window.AnalyzeExcelWorkbookAsync(extensionInput));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(extensionInput));
         Check(tool.HasSummary && !tool.CanOptimize, "Unknown-extension analysis failed or allowed optimization");
         var diagnosticsExpander = excelPage.FindControl<Expander>("PrivateDiagnosticsExpander")!;
         diagnosticsExpander.IsExpanded = true;
@@ -231,7 +231,7 @@ internal static class ExcelToolChecks
             "The desktop diagnostics did not display the filtered extension report");
         capture("excel-tool-extension-diagnostics-light.png");
         diagnosticsExpander.IsExpanded = false;
-        complete(window.AnalyzeExcelWorkbookAsync(input));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(input));
         // Exercise real overflow in both directions with many sheets and a large style gallery.
         var sampleAnalysis = new ExcelStyleAnalyzer().Analyze(input);
         var firstSheet = sampleAnalysis.Worksheets[0];
@@ -259,7 +259,7 @@ internal static class ExcelToolChecks
         window.Workspace.ThemeIndex = 0;
         Dispatcher.UIThread.RunJobs();
         capture("excel-tool-many-sheets-dark.png");
-        complete(window.AnalyzeExcelWorkbookAsync(input));
+        complete(window.ExcelToolActions.AnalyzeExcelWorkbookAsync(input));
         Click(window.FindControl<Button>("HomeButton")!);
         window.Workspace.LanguageIndex = language;
         window.Workspace.ThemeIndex = theme;
@@ -278,7 +278,7 @@ internal static class ExcelToolChecks
             "Scrollbar overlaps worksheet content: " + orientation);
     }
 
-    private static string Metric(ExcelToolModel tool, string label) =>
+    private static string Metric(ExcelToolViewModel tool, string label) =>
         tool.Summary!.Metrics.FirstOrDefault(metric => metric.Label == label)?.Value ?? "<missing:" + label + ">";
 
     private static string Label(Button button) => button.Content switch

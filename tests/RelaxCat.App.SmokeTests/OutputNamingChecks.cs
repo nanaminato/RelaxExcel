@@ -1,6 +1,6 @@
 using System.Text.Json;
-using RelaxCat.App.Models;
-using RelaxCat.Core.Excel;
+using RelaxCat.App.ViewModels;
+using RelaxCat.Excel;
 
 namespace RelaxCat.App.SmokeTests;
 
@@ -8,12 +8,12 @@ internal static class OutputNamingChecks
 {
     internal static void Run()
     {
-        var settings = new SettingsModel();
+        var settings = new SettingsViewModel();
         Check(!settings.AppendOptimizationSuffix, "New installations must keep original names");
         settings.AppendOptimizationSuffix = true;
-        Check(JsonSerializer.Deserialize<SettingsModel>(JsonSerializer.Serialize(settings))!.AppendOptimizationSuffix,
+        Check(JsonSerializer.Deserialize<SettingsViewModel>(JsonSerializer.Serialize(settings))!.AppendOptimizationSuffix,
             "Naming preference must survive settings serialization");
-        Check(!JsonSerializer.Deserialize<SettingsModel>("{}")!.AppendOptimizationSuffix,
+        Check(!JsonSerializer.Deserialize<SettingsViewModel>("{}")!.AppendOptimizationSuffix,
             "Old settings must default to original names");
         var text = new UiText();
         foreach (var language in text.AvailableLanguages)
@@ -22,7 +22,7 @@ internal static class OutputNamingChecks
             Check(text["AppendOptimizationSuffix"] != "AppendOptimizationSuffix" &&
                   text["OptimizationNamingHint"] != "OptimizationNamingHint", "Missing localized naming controls");
         }
-        var batch = new ExcelBatchModel(text) { InputFolder = Path.GetTempPath(), OutputFolder = "first-output" };
+        var batch = new ExcelBatchViewModel(text) { InputFolder = Path.GetTempPath(), OutputFolder = "first-output" };
         batch.ApplyDiscovery(new ExcelBatchDiscovery([new ExcelBatchFile("input.xlsx", "input.xlsx", 1)], []));
         Check(batch.HasItems && batch.CanRun, "Test scan failed");
         batch.OutputFolder = "second-output";

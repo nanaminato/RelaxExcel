@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using RelaxCat.App.Models;
+using RelaxCat.App.ViewModels;
 
 namespace RelaxCat.App.Views;
 
@@ -20,9 +20,9 @@ public partial class ExcelBatchView : UserControl
     private async void BrowseOutputClicked(object? sender, RoutedEventArgs e) =>
         await BrowseFolderAsync((model, path) => model.ExcelTool.Batch.OutputFolder = path);
 
-    private async Task BrowseFolderAsync(Action<WorkspaceModel, string> apply)
+    private async Task BrowseFolderAsync(Action<WorkspaceViewModel, string> apply)
     {
-        if (DataContext is not WorkspaceModel model || TopLevel.GetTopLevel(this) is not { } top) return;
+        if (DataContext is not WorkspaceViewModel model || TopLevel.GetTopLevel(this) is not { } top) return;
         try
         {
             var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions

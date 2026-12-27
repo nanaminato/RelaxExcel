@@ -1,4 +1,4 @@
-using RelaxCat.Core.Excel;
+using RelaxCat.Excel;
 using Xunit;
 
 namespace RelaxCat.Core.Tests;
@@ -168,6 +168,44 @@ public sealed class ExcelBatchTests : IDisposable
         Assert.Throws<ArgumentException>(() => new ExcelBatchOptimizer().Optimize(files, PathOf("input"), true, appendSuffix: true));
         Assert.Throws<ArgumentException>(() => new ExcelBatchOptimizer().Optimize(files, PathOf("output"), true, appendSuffix: true));
         Assert.False(Directory.Exists(PathOf("output")));
+    }
+
+    [Fact]
+    public void Find_ParentOutputDoesNotHideInputSubdirectories()
+    {
+        CreateWorkbookAt(PathOf("input", "sub", "book.xlsx"));
+        Assert.Single(ExcelWorkbookFinder.Find(PathOf("input"), true, directory).Files);
+    }
+
+    [Fact]
+    public void LateDestinationIsNotOverwrittenWithoutPermission()
+    {
+        CreateWorkbookAt(PathOf("input", "book.xlsx"));
+        var files = ExcelWorkbookFinder.Find(PathOf("input"), true).Files;
+        var destination = PathOf("out", "book.xlsx");
+        var progress = new ProgressCollector<ExcelBatchProgress>(_ =>
+        {
+            if (!File.Exists(destination)) File.WriteAllText(destination, "another writer");
+        });
+        var outcome = new ExcelBatchOptimizer().Optimize(files, PathOf("out"), false, progress);
+        Assert.Equal(ExcelBatchItemStatus.Skipped, Assert.Single(outcome.Results).Status);
+        Assert.Equal("another writer", File.ReadAllText(destination));
+        Assert.Empty(Directory.GetFiles(PathOf("out"), "*.partial"));
+    }
+
+    [Theory]
+    [InlineData(ExcelOptimizationPhase.Verifying)]
+    [InlineData(ExcelOptimizationPhase.WritingOutput)]
+    public void CancelBeforePublicationKeepsPreviousOutput(ExcelOptimizationPhase phase)
+    {
+        var input = CreateWorkbookAt(PathOf("book.xlsx"));
+        var output = PathOf("previous.xlsx");
+        File.WriteAllText(output, "previous");
+        using var cts = new CancellationTokenSource();
+        var progress = new ProgressCollector<ExcelOptimizationProgress>(p => { if (p.Phase == phase) cts.Cancel(); });
+        Assert.Throws<OperationCanceledException>(() => new ExcelStyleOptimizer().Optimize(input, output, progress, cts.Token));
+        Assert.Equal("previous", File.ReadAllText(output));
+        Assert.Empty(Directory.GetFiles(directory, "*.partial"));
     }
 
     private sealed class ProgressCollector<T> : IProgress<T>

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using RelaxCat.Core.Capture;
+using RelaxCat.Application.FileMonitoring;
 
 namespace RelaxCat.Core.Tests;
 

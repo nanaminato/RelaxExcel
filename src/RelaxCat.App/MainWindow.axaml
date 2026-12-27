@@ -1,8 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:models="using:RelaxCat.App.Models"
+        xmlns:models="using:RelaxCat.App.ViewModels"
+        xmlns:controls="using:RelaxCat.App.Controls"
         xmlns:views="using:RelaxCat.App.Views"
-        x:Class="RelaxCat.App.MainWindow" x:DataType="models:WorkspaceModel" x:CompileBindings="True"
+        x:Class="RelaxCat.App.MainWindow" x:DataType="models:WorkspaceViewModel" x:CompileBindings="True"
         Icon="/Assets/relaxcat.ico" Title="RelaxCat" Width="1280" Height="850" MinWidth="640" MinHeight="480"
         WindowStartupLocation="CenterScreen" KeyDown="WindowKeyDown">
   <Grid RowDefinitions="56,*,Auto">
@@ -127,58 +128,73 @@
                       Content="{Binding Text[RemoveExported]}" ToolTip.Tip="{Binding Text[RemoveExportedHint]}" />
             </Grid>
           </Border>
-          <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <ItemsControl x:Name="Gallery" SizeChanged="GallerySizeChanged" ItemsSource="{Binding Images}" IsEnabled="{Binding IsIdle}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="models:ImageItem">
-                  <Border Classes="card" Margin="8,0,8,16" ClipToBounds="True">
-                    <Border.ContextMenu>
-                      <ContextMenu Classes="workspaceMenu">
-                        <MenuItem Classes="workspaceMenuItem" Header="{Binding Text[RemoveThrough]}" Click="RemoveThroughClicked" />
-                        <MenuItem Classes="workspaceMenuItem" Header="{Binding Text[RemoveFrom]}" Click="RemoveFromClicked" />
-                      </ContextMenu>
-                    </Border.ContextMenu>
-                    <Grid RowDefinitions="Auto,Auto,Auto,Auto">
-                      <Button Classes="quiet thumbnail" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                              Click="ImagePreviewClicked" ToolTip.Tip="{Binding Text[Preview]}">
-                        <Border Background="{DynamicResource WellBrush}" Padding="12">
-                          <Image Source="{Binding Thumbnail}" Stretch="Uniform" Opacity="{Binding ThumbnailOpacity}" />
-                        </Border>
-                      </Button>
-                      <TextBlock Grid.Row="1" Text="{Binding Name}" FontWeight="SemiBold" Margin="14,13,14,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Image.Path}" />
-                      <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="14,5,14,10">
-                        <TextBlock Classes="muted" Text="{Binding Details}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Details}" VerticalAlignment="Center" />
-                        <Border Grid.Column="1" Background="{DynamicResource AccentSoftBrush}" CornerRadius="4"
-                                Padding="6,2" IsVisible="{Binding IsExported}">
-                          <TextBlock FontSize="11" Text="{Binding Text[ImageExported]}" />
-                        </Border>
-                      </Grid>
-                      <Border Grid.Row="3" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="10,3">
-                        <Grid ColumnDefinitions="*,Auto,Auto">
-                          <CheckBox Content="{Binding Text[Include]}" IsChecked="{Binding IncludeInExport, Mode=TwoWay}" FontSize="12" MinHeight="28" />
-                          <Button Grid.Column="1" Classes="quiet" Padding="7,6" FontSize="12" Click="CopyImageClicked" ToolTip.Tip="{Binding Text[CopyHint]}" AutomationProperties.Name="{Binding Text[Copy]}">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                              <Path Classes="glyph small" Data="{StaticResource IconCopy}" />
-                              <TextBlock Classes="cardLabel" Text="{Binding Text[Copy]}" VerticalAlignment="Center" />
-                            </StackPanel>
+          <ItemsControl x:Name="Gallery" Grid.Row="2" SizeChanged="GallerySizeChanged"
+                        ItemsSource="{Binding Rows}" IsEnabled="{Binding IsIdle}">
+            <ItemsControl.Template>
+              <ControlTemplate>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                  <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </ScrollViewer>
+              </ControlTemplate>
+            </ItemsControl.Template>
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:GalleryRow">
+                <ItemsControl ItemsSource="{Binding Items}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Rows="1" Columns="{Binding Columns}" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:ImageItem">
+                      <Border Classes="card" Margin="8,0,8,16" ClipToBounds="True">
+                        <Border.ContextMenu>
+                          <ContextMenu Classes="workspaceMenu">
+                            <MenuItem Classes="workspaceMenuItem" Header="{Binding Text[RemoveThrough]}" Click="RemoveThroughClicked" />
+                            <MenuItem Classes="workspaceMenuItem" Header="{Binding Text[RemoveFrom]}" Click="RemoveFromClicked" />
+                          </ContextMenu>
+                        </Border.ContextMenu>
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+                          <Button Classes="quiet thumbnail" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                  Click="ImagePreviewClicked" ToolTip.Tip="{Binding Text[Preview]}">
+                            <Border Background="{DynamicResource WellBrush}" Padding="12">
+                              <controls:ThumbnailImage Stretch="Uniform" Opacity="{Binding ThumbnailOpacity}" />
+                            </Border>
                           </Button>
-                          <Button Grid.Column="2" Classes="quiet" Padding="7,6" FontSize="12" Click="RemoveImageClicked" ToolTip.Tip="{Binding Text[RemoveHint]}" AutomationProperties.Name="{Binding Text[Remove]}">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                              <Path Classes="glyph tiny" Data="{StaticResource IconRemove}" />
-                              <TextBlock Classes="cardLabel" Text="{Binding Text[Remove]}" VerticalAlignment="Center" />
-                            </StackPanel>
-                          </Button>
+                          <TextBlock Grid.Row="1" Text="{Binding Name}" FontWeight="SemiBold" Margin="14,13,14,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Image.Path}" />
+                          <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="14,5,14,10">
+                            <TextBlock Classes="muted" Text="{Binding Details}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Details}" VerticalAlignment="Center" />
+                            <Border Grid.Column="1" Background="{DynamicResource AccentSoftBrush}" CornerRadius="4"
+                                    Padding="6,2" IsVisible="{Binding IsExported}">
+                              <TextBlock FontSize="11" Text="{Binding Text[ImageExported]}" />
+                            </Border>
+                          </Grid>
+                          <Border Grid.Row="3" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="10,3">
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                              <CheckBox Content="{Binding Text[Include]}" IsChecked="{Binding IncludeInExport, Mode=TwoWay}" FontSize="12" MinHeight="28" />
+                              <Button Grid.Column="1" Classes="quiet" Padding="7,6" FontSize="12" Click="CopyImageClicked" ToolTip.Tip="{Binding Text[CopyHint]}" AutomationProperties.Name="{Binding Text[Copy]}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                  <Path Classes="glyph small" Data="{StaticResource IconCopy}" />
+                                  <TextBlock Classes="cardLabel" Text="{Binding Text[Copy]}" VerticalAlignment="Center" />
+                                </StackPanel>
+                              </Button>
+                              <Button Grid.Column="2" Classes="quiet" Padding="7,6" FontSize="12" Click="RemoveImageClicked" ToolTip.Tip="{Binding Text[RemoveHint]}" AutomationProperties.Name="{Binding Text[Remove]}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                  <Path Classes="glyph tiny" Data="{StaticResource IconRemove}" />
+                                  <TextBlock Classes="cardLabel" Text="{Binding Text[Remove]}" VerticalAlignment="Center" />
+                                </StackPanel>
+                              </Button>
+                            </Grid>
+                          </Border>
                         </Grid>
                       </Border>
-                    </Grid>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </ScrollViewer>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
           <StackPanel Grid.Row="2" Classes="emptyGallery" IsVisible="{Binding NoImages}" HorizontalAlignment="Center" VerticalAlignment="Center">
             <Border Classes="emptyIcon" Background="{DynamicResource AccentSoftBrush}" Width="72" Height="72" CornerRadius="18" HorizontalAlignment="Center" Margin="0,0,0,4">
               <Path Data="M 4,4 L 36,4 L 36,32 L 4,32 Z M 4,26 L 15,15 L 23,23 L 29,17 L 36,24 M 26,10 L 29,10"

@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using RelaxCat.App;
-using RelaxCat.App.Models;
+using RelaxCat.App.ViewModels;
 
 namespace RelaxCat.App.SmokeTests;
 
@@ -72,7 +72,7 @@ internal static class ExcelBatchChecks
         Dispatcher.UIThread.RunJobs();
         Check(batch.CanScan && !batch.CanRun, "Batch actions were enabled before scanning");
 
-        complete(window.ScanExcelBatchAsync(input, output, recursive: true));
+        complete(window.ExcelBatchActions.ScanExcelBatchAsync(input, output, recursive: true));
         pumpUntil(() => batch.HasItems);
         Check(batch.Items.Count == 3, "Batch scan did not find the expected workbooks");
         Check(batch.CanRun, "Batch optimization was not enabled after scanning");
@@ -83,7 +83,7 @@ internal static class ExcelBatchChecks
             "Batch result rows were not rendered");
         capture("excel-batch-scan-light.png");
 
-        complete(window.RunExcelBatchAsync());
+        complete(window.ExcelBatchActions.RunExcelBatchAsync());
         pumpUntil(() => batch.Status == window.Workspace.Text["BatchDone"]);
         Check(batch.Summary.Contains("完成 2"), "Batch summary did not count completed files");
         Check(batch.Items.Single(item => item.RelativePath == "bad.xlsx").StatusText == window.Workspace.Text["BatchFailed"],
@@ -125,7 +125,7 @@ internal static class ExcelBatchChecks
             "Batch copied-name toggle did not clear old results or show its warning");
         ExcelToolChecks.CreateNamedStyleWorkbook(Path.Combine(input, "a.xlsx"));
         batch.Overwrite = true;
-        complete(window.RunExcelBatchAsync());
+        complete(window.ExcelBatchActions.RunExcelBatchAsync());
         Check(batch.Items.Single(item => item.RelativePath == "a.xlsx").DetailText.Contains(
                 window.Workspace.Text["ConditionalNamedStyleRemovals"] + ": 1"),
             "Batch copied-name cleanup was not applied or reported");
@@ -139,7 +139,7 @@ internal static class ExcelBatchChecks
         Check(batch.OptimizationOptions.DestructiveStyleCleanup && !batch.RemoveCopiedNamedStyles && destructiveWarning.IsVisible &&
               batch.Items.All(item => item.StatusText == window.Workspace.Text["BatchPending"]),
             "Batch destructive option did not clear results or show warning");
-        complete(window.RunExcelBatchAsync());
+        complete(window.ExcelBatchActions.RunExcelBatchAsync());
         Check(batch.Items.Single(item => item.RelativePath == "a.xlsx").DetailText.Contains(window.Workspace.Text["DestructiveVerification"]),
             "Destructive batch result must identify structural-only verification");
         capture("excel-batch-destructive-result-light.png");

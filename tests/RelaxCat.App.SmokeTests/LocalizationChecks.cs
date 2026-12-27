@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text;
-using RelaxCat.App.Models;
+using RelaxCat.App.ViewModels;
 using RelaxCat.App.Views;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -62,7 +62,7 @@ internal static class LocalizationChecks
         var catalog = new UiText(directory);
         if (catalog.AvailableLanguages.Count != 4) throw new Exception("New JSON languages were not discovered");
         var settingsPath = Path.Combine(directory, "preferences.tmp"); // not a language-pack JSON
-        using (var workspace = new WorkspaceModel(new SettingsStore(settingsPath), catalog))
+        using (var workspace = new WorkspaceViewModel(new SettingsStore(settingsPath), catalog))
         {
             var view = new SettingsView { DataContext = workspace };
             var window = new Window { Content = view, Width = 900, Height = 700 };
@@ -80,11 +80,11 @@ internal static class LocalizationChecks
         }
         // Reordering/adding language files must not change a persisted language.
         WritePack(directory, "ko-KR", "한국어", -10, "{\"Existing\":\"한국어 값\"}");
-        using (var restored = new WorkspaceModel(new SettingsStore(settingsPath), new UiText(directory)))
+        using (var restored = new WorkspaceViewModel(new SettingsStore(settingsPath), new UiText(directory)))
             if (restored.Text.CurrentCulture != "ko-KR" || restored.LanguageIndex != 0) throw new Exception("Language was persisted by list index");
-        var saved = new SettingsStore.Snapshot(new SettingsModel(), new CaptureSettings(), 1, 0);
+        var saved = new SettingsStore.Snapshot(new SettingsViewModel(), new CaptureViewModel(), 1, 0);
         File.WriteAllText(settingsPath, JsonSerializer.Serialize(saved));
-        using (var legacy = new WorkspaceModel(new SettingsStore(settingsPath), new UiText(directory)))
+        using (var legacy = new WorkspaceViewModel(new SettingsStore(settingsPath), new UiText(directory)))
             if (legacy.Text.CurrentCulture != "ja-JP") throw new Exception("Legacy two-language preferences were not migrated");
         File.Delete(Path.Combine(directory, "ko-KR.json"));
         catalog = new UiText(directory) { CurrentCulture = "ko-KR" };

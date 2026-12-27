@@ -1,5 +1,5 @@
 using System.IO.Compression;
-using RelaxCat.Core.Excel;
+using RelaxCat.Excel;
 using Xunit;
 
 namespace RelaxCat.Core.Tests;

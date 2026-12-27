@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:models="using:RelaxCat.App.Models"
-             x:Class="RelaxCat.App.Views.ExcelToolView" x:DataType="models:WorkspaceModel" x:CompileBindings="True">
+             xmlns:models="using:RelaxCat.App.ViewModels"
+             x:Class="RelaxCat.App.Views.ExcelToolView" x:DataType="models:WorkspaceViewModel" x:CompileBindings="True">
   <UserControl.Resources>
     <DataTemplate x:Key="MetricTemplate" x:DataType="models:ExcelMetric">
       <Border Classes="metric" Width="164" Margin="0,0,8,8" Padding="10,8">

@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using RelaxCat.App.Models;
+using RelaxCat.App.ViewModels;
 
 namespace RelaxCat.App.Views;
 
@@ -15,7 +15,7 @@ public partial class SettingsView : UserControl
     private void StopCaptureClicked(object? sender, RoutedEventArgs e) => StopCaptureRequested?.Invoke(this, EventArgs.Empty);
     private async void BrowseCaptureFolderClicked(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not WorkspaceModel model || TopLevel.GetTopLevel(this) is not { } top) return;
+        if (DataContext is not WorkspaceViewModel model || TopLevel.GetTopLevel(this) is not { } top) return;
         try
         {
             var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = model.Text["CaptureFolder"], AllowMultiple = false });
@@ -26,7 +26,7 @@ public partial class SettingsView : UserControl
     }
     private async void BrowseTemplateClicked(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not WorkspaceModel model || TopLevel.GetTopLevel(this) is not { } top) return;
+        if (DataContext is not WorkspaceViewModel model || TopLevel.GetTopLevel(this) is not { } top) return;
         try
         {
             var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions

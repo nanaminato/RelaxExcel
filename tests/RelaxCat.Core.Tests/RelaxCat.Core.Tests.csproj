@@ -16,5 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RelaxCat.Core/RelaxCat.Core.csproj" />
+    <ProjectReference Include="../../src/RelaxCat.Application/RelaxCat.Application.csproj" />
   </ItemGroup>
 </Project>

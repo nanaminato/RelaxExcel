@@ -4,7 +4,7 @@ using Avalonia.Markup.Xaml;
 
 namespace RelaxCat.App;
 
-public sealed partial class DesktopApp : Application
+public sealed partial class DesktopApp : Avalonia.Application
 {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
     public override void OnFrameworkInitializationCompleted()

@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
-using RelaxCat.Core.Excel;
+using RelaxCat.Excel;
 using Xunit;
 using Xunit.Abstractions;
 

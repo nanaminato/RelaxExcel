@@ -26,7 +26,7 @@ public static class DropPathResolver
 {
     public sealed record Resolution(IReadOnlyList<string> Images, IReadOnlyList<string> Ignored, IReadOnlyList<DropIssue> Issues);
 
-    public static Resolution Resolve(IEnumerable<string> droppedPaths)
+    public static Resolution Resolve(IEnumerable<string> droppedPaths, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(droppedPaths);
         var images = new List<string>();
@@ -35,6 +35,7 @@ public static class DropPathResolver
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var dropped in droppedPaths)
         {
+            token.ThrowIfCancellationRequested();
             if (string.IsNullOrWhiteSpace(dropped)) continue;
             string full;
             try { full = Path.GetFullPath(dropped); }
@@ -47,19 +48,20 @@ public static class DropPathResolver
                 try { AddFile(full, images, ignored, seen); }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException) { issues.Add(new DropIssue(full, DropIssueKind.Unreadable)); }
             }
-            else if (Directory.Exists(full)) Collect(full, images, ignored, issues, seen);
+            else if (Directory.Exists(full)) Collect(full, images, ignored, issues, seen, token);
             else issues.Add(new DropIssue(full, DropIssueKind.NotFound));
         }
         return new Resolution(images, ignored, issues);
     }
 
-    private static void Collect(string root, List<string> images, List<string> ignored, List<DropIssue> issues, HashSet<string> seen)
+    private static void Collect(string root, List<string> images, List<string> ignored, List<DropIssue> issues, HashSet<string> seen, CancellationToken token)
     {
         // Explicit stack: deep trees must not overflow the call stack, and reverse pushes keep name order.
         var pending = new Stack<string>();
         pending.Push(root);
         while (pending.Count > 0)
         {
+            token.ThrowIfCancellationRequested();
             var folder = pending.Pop();
             string[] files;
             try { files = Directory.GetFiles(folder); }
@@ -67,6 +69,7 @@ public static class DropPathResolver
             Array.Sort(files, StringComparer.OrdinalIgnoreCase);
             foreach (var file in files)
             {
+                token.ThrowIfCancellationRequested();
                 try { AddFile(file, images, ignored, seen); }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException) { issues.Add(new DropIssue(file, DropIssueKind.Unreadable)); }
             }

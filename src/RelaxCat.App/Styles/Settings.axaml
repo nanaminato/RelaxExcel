@@ -1,0 +1,46 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="TabControl.settings">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0,12,0,0" />
+  </Style>
+  <Style Selector="TabControl.settings Border.settingsGroup">
+    <Setter Property="Padding" Value="20,16" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="TabControl.settings TextBlock.groupTitle">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="UniformGrid.sizeFields">
+    <Setter Property="Columns" Value="4" />
+  </Style>
+  <Style Selector="Window.narrow UniformGrid.sizeFields">
+    <Setter Property="Columns" Value="2" />
+  </Style>
+  <Style Selector="TabControl.settings TabItem">
+    <Setter Property="MinWidth" Value="100" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="Margin" Value="0,2,8,2" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+  <Style Selector="TabControl.settings TabItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource AccentInkBrush}" />
+  </Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Margin" Value="0,16,0,2" />
+  </Style>
+  <Style Selector="TabControl.settings TextBox">
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="8,5" />
+  </Style>
+  <Style Selector="TabControl.settings ComboBox">
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+</Styles>

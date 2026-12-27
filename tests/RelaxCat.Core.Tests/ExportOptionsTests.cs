@@ -33,7 +33,7 @@ public class ExportOptionsTests
     [Fact]
     public void Fractional_cell_gaps_and_append_spacing_are_supported()
     {
-        var target = new Target { NextTop = 500 };
+        var target = new Target();
         new ImageExporter().Export(Images, Options with { SpaceSaving = true, HorizontalGap = .5, VerticalGap = 2,
             HorizontalGapUnit = GapUnit.Cells, VerticalGapUnit = GapUnit.Cells }, target, null, default);
         Assert.Equal(0, target.Placements[0].Y);
@@ -122,7 +122,7 @@ public class ExportOptionsTests
     [InlineData(30, 696)]
     public void Replacement_starts_at_configured_row_despite_existing_content(int row, double y)
     {
-        var target = new Target { NextTop = 500 };
+        var target = new Target();
         new ImageExporter().Export(Images, Options with { StartRow = row, StartColumn = 3 }, target, null, default);
         Assert.Equal(135, target.Placements[0].X);
         Assert.Equal(y, target.Placements[0].Y);
@@ -154,7 +154,7 @@ public class ExportOptionsTests
     {
         public List<string> Events { get; } = new();
         public List<ImagePlacement> Placements { get; } = new();
-        public double NextTop { get; init; }
+
         public Action? AfterInsert { get; init; }
         public ExcelCellSize CellSize
         {

@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:models="using:RelaxCat.App.Models"
-             x:Class="RelaxCat.App.Views.ExcelBatchView" x:DataType="models:WorkspaceModel" x:CompileBindings="True">
+             xmlns:models="using:RelaxCat.App.ViewModels"
+             x:Class="RelaxCat.App.Views.ExcelBatchView" x:DataType="models:WorkspaceViewModel" x:CompileBindings="True">
   <Grid RowDefinitions="Auto,*" Classes="pageBody">
     <StackPanel Spacing="7" Margin="0,0,0,14">
       <Grid ColumnDefinitions="*,Auto">

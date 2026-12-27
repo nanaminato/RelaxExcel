@@ -8,6 +8,6 @@
     <RootNamespace>RelaxCat.ExcelTool</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/RelaxCat.Core/RelaxCat.Core.csproj" />
+    <ProjectReference Include="../../src/RelaxCat.Excel/RelaxCat.Excel.csproj" />
   </ItemGroup>
 </Project>
