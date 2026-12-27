@@ -8,12 +8,12 @@ Windows 截图收集与 Excel 排版工具。支持图片或文件夹拖入、�
 
 RelaxExcel 原名 RelaxCat。旧版升级继续使用原安装目录和设置。从 v0.6.1 起，便携版入口为 `RelaxExcel.exe`。
 
-[下载 RelaxExcel v0.6.1](https://github.com/nanaminato/RelaxExcel/releases/tag/v0.6.1) · [查看更新说明](docs/releases/v0.6.1.md) · [全部版本](https://github.com/nanaminato/RelaxExcel/releases)
+[下载 RelaxExcel v0.6.2](https://github.com/nanaminato/RelaxExcel/releases/tag/v0.6.2) · [查看更新说明](docs/releases/v0.6.2.md) · [全部版本](https://github.com/nanaminato/RelaxExcel/releases)
 
-当前使用 [RelaxPack 构建](docs/packaging.md)。除非用户明确要求自包含，安装包和便携包均依赖目标机的 [.NET 10 x64 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)，无需单独安装 Desktop Runtime。历史附件可能采用不同格式。
+不确定电脑上是否安装了 .NET 时，建议选择文件名带 `self-contained` 的版本，已内置 .NET 10。已安装 [.NET 10 x64 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) 时，可选择体积更小的常规版。两种版本均使用 [RelaxPack 构建](docs/packaging.md)。
 
-- 安装版 `RelaxExcel-<版本>-Setup.exe` 按当前用户安装，并创建开始菜单快捷方式。
-- 便携版 `RelaxExcel-<版本>-portable.zip` 请完整解压到独立目录，运行 `RelaxExcel.exe`。
+- 安装版（`*-Setup.exe`）按当前用户安装，并创建开始菜单快捷方式。
+- 便携版（`*-portable.zip`）请完整解压到独立目录，运行 `RelaxExcel.exe`。
 
 需要 Windows 10 或更新版本、x64。图片导出、复制工作表模板和内容选择需要本机安装桌面版 Microsoft Excel。普通建表、图片提取、图片导入与预览、离线样式分析和优化均可独立使用。捆绑 Greenshot 另需 .NET Framework 4.8。
 

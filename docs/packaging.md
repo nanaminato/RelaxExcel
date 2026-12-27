@@ -1,6 +1,6 @@
 # Windows x64 打包
 
-除非用户明确要求自包含，所有发布和测试包均使用框架依赖模式。安装版和便携版都要求目标机预装 x64 .NET 10 Runtime。Greenshot 另需 .NET Framework 4.8。
+默认使用框架依赖模式，安装版和便携版都需要目标机预装 x64 .NET 10 Runtime。明确要求内置 .NET 时，另用 `-SelfContained` 构建自包含版本。两种模式下 Greenshot 均另需 .NET Framework 4.8。
 
 ## 从工作区构建
 
@@ -16,6 +16,14 @@ dotnet build src/RelaxPack.Cli -c Release
 ```powershell
 ./tools/package-win-x64.ps1
 ```
+
+需要同时发布内置 .NET 的安装版和便携版时，再运行一次。
+
+```powershell
+./tools/package-win-x64.ps1 -SelfContained
+```
+
+自包含包的文件名在版本号后增加 `-self-contained`。脚本会检查随包分发的 .NET 10 运行时声明和核心文件。两次构建各有独立的输出目录，发布时将两份 `SHA256SUMS.txt` 的内容合并为一份，核对四个文件的散列值。
 
 版本优先使用 -Version 指定的 X.Y.Z。应用项目文件未修改时，优先使用 HEAD 唯一的 vX.Y.Z 标签。没有对应标签或项目文件有本地修改时，使用项目版本。打包前请核对工作区改动和版本，脚本不会自动递增版本号。
 

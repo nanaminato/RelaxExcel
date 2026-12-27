@@ -2,7 +2,8 @@
 param(
     [string]$RelaxPackRoot = $env:RELAXPACK_ROOT,
     [string]$Version,
-    [string]$OutputRoot
+    [string]$OutputRoot,
+    [switch]$SelfContained
 )
 $ErrorActionPreference = 'Stop'
 
@@ -72,11 +73,18 @@ if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected version X.Y.Z' }
 $buildId = [guid]::NewGuid().ToString()
 $work = "$root/artifacts/relaxpack/$buildId"
 $payload = "$work/payload"
-dotnet publish $project -c Release -r win-x64 --self-contained false -p:DebugType=None "-p:Version=$Version" -o $payload
+$includeRuntime = $SelfContained.IsPresent.ToString().ToLowerInvariant()
+dotnet publish $project -c Release -r win-x64 --self-contained $includeRuntime "-p:PublishSelfContained=$includeRuntime" -p:DebugType=None "-p:Version=$Version" -o $payload
 if ($LASTEXITCODE) { throw 'Publish failed' }
 if (Get-ChildItem $payload -Recurse -Filter *.pdb) { throw 'Unexpected debug symbols' }
 $options = (Get-Content "$payload/RelaxExcel.runtimeconfig.json" -Raw | ConvertFrom-Json).runtimeOptions
-if ($options.framework.name -ne 'Microsoft.NETCore.App' -or $options.framework.version -notlike '10.*' -or
+if ($SelfContained) {
+    $runtime = $options.includedFrameworks | Where-Object { $_.name -eq 'Microsoft.NETCore.App' }
+    if ($options.framework -or $options.frameworks -or $runtime.version -notlike '10.*') { throw 'Expected bundled .NET 10' }
+    foreach ($file in 'coreclr.dll', 'hostfxr.dll', 'hostpolicy.dll', 'System.Private.CoreLib.dll') {
+        Get-Item -LiteralPath "$payload/$file" | Out-Null
+    }
+} elseif ($options.framework.name -ne 'Microsoft.NETCore.App' -or $options.framework.version -notlike '10.*' -or
     $options.includedFrameworks -or (Test-Path "$payload/coreclr.dll")) { throw 'Expected framework-dependent .NET 10' }
 Get-Item -LiteralPath "$payload/RelaxExcel.dll" | Out-Null
 foreach ($module in 'Application', 'Core', 'Excel', 'Infrastructure.Windows') {
@@ -133,8 +141,10 @@ foreach ($package in $setup, $zip) {
     }
 }
 # RelaxPack names files after the stable upgrade ID. Distribute under the display name.
+$prefix = "$($manifest.product.name)-$Version"
+if ($SelfContained) { $prefix += '-self-contained' }
 $published = foreach ($package in $setup, $zip) {
-    $name = $manifest.product.name + $package.Name.Substring($manifest.product.id.Length)
+    $name = $prefix + $package.Name.Substring("$($manifest.product.id)-$Version".Length)
     $file = Rename-Item -LiteralPath $package.FullName -NewName $name -PassThru
     "$((Get-FileHash -LiteralPath $file.FullName).Hash) *$name"
 }
